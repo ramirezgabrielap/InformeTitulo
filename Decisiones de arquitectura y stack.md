@@ -1,0 +1,64 @@
+# CENCOmpliance – Decisiones de arquitectura y stack (08-11-2026)
+
+Resumen de lo acordado al definir el stack tecnológico. Documento completo con justificaciones y alternativas descartadas: https://claude.ai/artifact/XjJrjLfswFygERcen17wpB (versión del 08-11-2026, desactualizada: todavía dice NestJS y PM2. Lo vigente es este archivo).
+
+## Contexto de uso (decidido)
+- Uso local: por ahora la plataforma la usa solo la alumna, en su propio PC Windows. No hay otros usuarios ni acceso remoto por VPN en este alcance.
+- **PC personal (confirmado 19-11-2026):** la demo corre siempre en el PC personal de la alumna (Windows 11). No hay PC corporativo en este proyecto, así que no aplican restricciones de TI de Cencosud.
+- **Solo local (confirmado 19-11-2026):** la plataforma se usa solo desde el PC de la alumna. En este desarrollo no se considera instalarla en otro lugar (servidor, red de Cencosud ni VPN). Se mantiene que el servidor escuche solo en 127.0.0.1 (RNF-05).
+- ~~Sin login: la sesión se toma del usuario de Windows con `os.userInfo()` de Node. Si a futuro la usan otros analistas por VPN, se cambiaría a autenticación integrada de Windows (Negotiate/NTLM con node-expose-sspi).~~ Reemplazada el 19-11-2026.
+- ~~Sin roles ni administración de usuarios. Se registra una bitácora de uso con el usuario de Windows (RF-12).~~ Reemplazada el 19-11-2026.
+- **Login (decidido 19-11-2026):** la plataforma tiene inicio de sesión, construido con el sistema de autenticación del framework (Nuxt, desde el 19-11-2026; antes NestJS). Hay **un solo tipo de usuario** (sin roles). Al principio, la única usuaria es la alumna.
+- **Mecanismo del login: sesión con cookie (decidido 19-11-2026).** ~~Librerías: `@nestjs/passport` + `passport-local` + `express-session`, con sesiones en SQLite.~~ **Con Nuxt (19-11-2026):** se usa `nuxt-auth-utils`. Al iniciar sesión, el servidor entrega una cookie httpOnly sellada (cifrada con una clave secreta del servidor). Cerrar sesión borra esa cookie. Las contraseñas se guardan con `hashPassword`/`verifyPassword` del mismo módulo, que usan scrypt. Diferencia con lo anterior: la sesión vive cifrada en la cookie y no en una tabla de SQLite, así que el servidor no puede invalidar una sesión abierta en otro navegador. Con una sola usuaria local es aceptable; si a futuro hiciera falta, se agrega una tabla de sesiones. Motivo: el frontend y la API salen del mismo origen (127.0.0.1, un puerto), así que no hace falta un token. La cookie httpOnly no la puede leer un script de la página, y cerrar sesión es inmediato. JWT quedó descartado: sirve para apps móviles o varias APIs, cuesta revocarlo y es expuesto si se guarda en el navegador.
+- **Sección Usuarios (decidido 19-11-2026):** se creará más adelante, para administrar los usuarios de la plataforma.
+- La bitácora de uso (RF-12) registra al usuario que inició sesión, no al usuario de Windows (consecuencia del login, 19-11-2026).
+- **Datos simulados (confirmado 19-11-2026):** en este desarrollo todos los datos son simulados: archivos SCCM, catálogo, especialistas y usuarios. No se permite usar datos reales de Cencosud para estas pruebas. Los volúmenes de abajo sirven para dimensionar los datos de prueba.
+- **Ubicación de la base de datos (decidido 19-11-2026):** el archivo SQLite y sus archivos WAL van en `CENCOmpliance/data/`. Esa carpeta se excluye en el `.gitignore`. Los datos simulados se generan con un script de semilla (`prisma db seed`), que sí se versiona, para recrear la base desde cero. El respaldo con `VACUUM INTO` es opcional: si la base se daña, se regenera con la semilla. Si a futuro se usan datos reales, la base se movería a `%LOCALAPPDATA%\CENCOmpliance\` con respaldo obligatorio. El proyecto no debe quedar en una carpeta sincronizada por OneDrive mientras el servidor escribe en la base (en el PC actual OneDrive no está activo).
+- Volumen (corregido 08-11-2026): cada archivo de la query SCCM trae una fila por producto (producto, marca, cantidad de instalaciones), con un máximo de ~15.000 filas por carga; la suma de instalaciones es ~1.200.000. El historial guarda solo cierres mensuales (última carga de cada mes), al menos 12, es decir ~180.000 filas.
+
+## Stack definido
+| Componente | Tecnología | Versión |
+| --- | --- | --- |
+| Framework full-stack | Nuxt en modo SPA (`ssr: false`) (Vue 3 + TypeScript + Vite + servidor Nitro en un solo proyecto); rutas por archivos en `app/pages`, Pinia con `@pinia/nuxt` | Nuxt 4.x (verificar última estable al iniciar) / Vue 3.5.x / TS 6.x |
+| UI / estilos | Tailwind CSS + shadcn-vue (Reka UI) + Lucide | Tailwind 4.x |
+| Tablas y datos | TanStack Table + TanStack Query (adaptadores Vue) | 8.x / 5.x |
+| Gráficos | Apache ECharts (vue-echarts) | 6.x |
+| Formularios | VeeValidate + Zod (esquemas en la carpeta `shared/` de Nuxt, usados por las pantallas y por el servidor) | 4.x / 4.x |
+| Backend / API | Node.js LTS + rutas de servidor de Nuxt (`server/api`), con capas armadas a mano: ruta → service (`server/services`) → repository (`server/repositories`) | Node 26 LTS |
+| Autenticación | Sesión con cookie httpOnly sellada: nuxt-auth-utils (hash scrypt con hashPassword/verifyPassword) | última estable |
+| Ingesta y exportación | ExcelJS (XLSX en streaming), Papa Parse (CSV); PDF: puppeteer-core con el Google Chrome instalado en el PC | última estable |
+| Base de datos | SQLite embebida vía better-sqlite3 (archivo local, modo WAL, foreign_keys ON) | 3.53.x |
+| ORM | Prisma ORM 7 con @prisma/adapter-better-sqlite3 (instalar explícitamente prisma@7) | 7.x |
+| Servidor / despliegue | Ejecución nativa en Windows: el build de Nuxt (`node .output/server/index.mjs`) sirve API + pantallas en un solo puerto, escuchando solo en 127.0.0.1 (RNF-05); se levanta a mano con `npm start` (acceso directo .bat que también abre el navegador) | — |
+| Testing | Vitest + @nuxt/test-utils + Vue Test Utils (pantallas y servidor; SQLite en memoria para las pruebas del servidor) | Vitest 4.x |
+| Control de versiones | Git + GitHub privado, sin datos reales de Cencosud en el repositorio | Git 2.x |
+
+## Decisiones que cambiaron respecto al borrador inicial
+- React → Vue (componentes de archivo único, reactividad integrada, menos código para una sola desarrolladora).
+- PostgreSQL → SQLite (una sola usuaria local: sin servidor que instalar ni administrar; PostgreSQL queda como alternativa descartada y como salida futura si hay más usuarios).
+- ~~"NestJS o Express" → NestJS.~~ Reemplazada el 19-11-2026.
+- **Vue + NestJS → Nuxt (decidido 19-11-2026):** se usa un solo framework full-stack en vez de dos proyectos separados. Las pantallas siguen en Vue 3, y la API se escribe en el mismo proyecto (`server/api`, servidor Nitro). Consecuencias:
+  - los esquemas Zod se comparten con la carpeta `shared/` de Nuxt, sin monorepo ni `nestjs-zod`;
+  - el login pasa a `nuxt-auth-utils` (sigue siendo sesión con cookie);
+  - las pruebas usan solo Vitest (salen Jest y Supertest);
+  - Vue Router lo reemplazan las rutas por archivos de Nuxt;
+  - la estructura en capas (ruta → service → repository) no viene de fábrica como en NestJS: se mantiene por convención de carpetas.
+- **Nuxt en modo SPA (decidido 19-11-2026):** `ssr: false` en `nuxt.config.ts`. El servidor entrega la app y las pantallas piden los datos a la API (`server/api`), igual que en la arquitectura original. Se descartó el SSR porque en una herramienta local con login no aporta (no hay indexación y en 127.0.0.1 la carga es inmediata), y suma complejidad con ECharts, TanStack Table y shadcn-vue (`<ClientOnly>`, `window`, errores de hidratación).
+- Node 20 → 26 LTS; Prisma 5 → 7; SheetJS → ExcelJS + Papa Parse; Chart.js/Recharts → ECharts.
+- **Tablas STRICT descartadas (decidido 19-11-2026):** Prisma no genera tablas STRICT en SQLite, y además usa tipos (DATETIME, DECIMAL) que STRICT no acepta. Para usarlas habría que editar a mano cada migración. Los tipos ya se validan con Prisma al escribir y con Zod al cargar cada fila. Se mantienen el modo WAL y `foreign_keys ON`.
+- **PM2 descartado (decidido 19-11-2026):** el servidor se levanta a mano solo cuando se trabaja con la plataforma. No arranca al prender el PC ni corre 24/7. Se inicia con `npm start` desde un acceso directo `.bat` que también abre el navegador en `http://127.0.0.1:<puerto>`. Motivos: con una sola usuaria frente al PC, si el servidor se cae se nota y se vuelve a abrir, y además `pm2 startup` no funciona en Windows sin herramientas extra.
+- Docker descartado: Docker Desktop requiere suscripción pagada en empresas de más de 250 empleados (argumento coherente con un área de licenciamiento).
+- ~~Exportación solo en XLSX (decidido 08-11-2026): el PDF ya no es necesario, por lo que PDFKit sale del stack.~~ Reemplazada el 19-11-2026.
+- **Exportación a PDF en todos los reportes (decidido 19-11-2026):** los 5 reportes de la sección Reportes (Productos, Marcas, Especialistas, Gestión y Comité) deben poder exportarse a PDF. El XLSX se mantiene y se exporta desde otra sección. ~~La herramienta para generar el PDF está por definir.~~
+- **Herramienta de PDF: puppeteer-core + Google Chrome (decidido 19-11-2026).** El backend abre el Chrome instalado en el PC en modo headless (`channel: 'chrome'`), carga la vista del reporte y la imprime a PDF. Así el PDF queda igual a la pantalla, con los gráficos ECharts, la paleta y la tipografía. Se usa `puppeteer-core`, que no descarga su propio Chromium (~170 MB). Cada reporte necesita una versión para imprimir (CSS `@media print`) que reutiliza sus componentes. Se descartaron Edge (decisión de la alumna) y pdfmake, porque obliga a armar cada reporte dos veces, en pantalla y en código, y a generar los gráficos aparte.
+
+## Pendientes técnicos
+- ~~Definir la implementación del login con el sistema de autenticación de NestJS.~~ Resuelto el 19-11-2026: sesión con cookie con nuxt-auth-utils (ver Contexto de uso).
+- ~~Definir si Nuxt corre con SSR o en modo SPA.~~ Resuelto el 19-11-2026: modo SPA.
+- Actualizar los diagramas C4 al cambio a Nuxt: en el nivel 2, la app Vue y la API quedan como partes de una aplicación Nuxt; en el nivel 3, los componentes pasan de "NestJS Controller" a rutas de servidor de Nuxt (19-11-2026). Además: en el nivel 2 sacar `os.userInfo()` y el sistema externo Windows; en el nivel 3, `BitacoraService` registra al usuario que inició sesión, no al de Windows; en el nivel 2, la API genera XLSX y PDF (puppeteer-core + Chrome) y se quita "gestionado por PM2" (19-11-2026).
+- ~~Elegir la herramienta para exportar los reportes a PDF.~~ Resuelto el 19-11-2026: puppeteer-core + Google Chrome.
+- ~~Confirmar que el PC corporativo tiene Google Chrome y permite el modo headless.~~ Resuelto el 19-11-2026: no hay PC corporativo. El PC personal tiene Google Chrome 157 instalado (`C:\Program Files\Google\Chrome\Application\chrome.exe`).
+- Verificar que better-sqlite3 tenga binario precompilado para Node 26 en Windows; si no, usar Node 24 LTS.
+- ~~Confirmar que el PC corporativo permite instalar Node.js.~~ Resuelto el 19-11-2026: no hay PC corporativo. Node.js 26.13.1 LTS (npm 11.20.0) quedó instalado en el PC personal el 19-11-2026, con winget (`OpenJS.NodeJS.LTS`), en `C:\Program Files\nodejs`.
+
+Los ajustes que el stack exige en el informe (5.1 / 5.5) están en `../Informe/Pendientes del informe.md`.
