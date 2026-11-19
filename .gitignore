@@ -3,6 +3,8 @@ node_modules/
 .nuxt/
 .output/
 .data/
+.nitro/
+.cache/
 dist/
 
 # Base de datos local (datos simulados, se regenera con la semilla)
