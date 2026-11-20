@@ -1,6 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { PrismaClient } from '../server/generated/prisma/client'
-import { createUser, deleteUser, getUsers, updateUser, UserError } from '../server/services/users/userService'
+import type { ServiceError } from '../server/services/serviceError'
+import { createUser, deleteUser, getUsers, updateUser } from '../server/services/users/userService'
 import { passwordHasher } from '../server/utils/passwordHasher'
 import { createTestDatabase } from './helpers/createTestDatabase'
 
@@ -25,7 +26,7 @@ afterAll(async () => {
   await prisma.$disconnect()
 })
 
-function expectUserError(promise: Promise<unknown>, reason: UserError['reason']) {
+function expectServiceError(promise: Promise<unknown>, reason: ServiceError['reason']) {
   return expect(promise).rejects.toMatchObject({ reason })
 }
 
@@ -56,7 +57,7 @@ describe('createUser', () => {
   })
 
   it('CP-09: con un correo que ya existe, no crea el usuario', async () => {
-    await expectUserError(
+    await expectServiceError(
       createUser({ name: 'Otra', email: 'basica@example.com', password: 'clave5678', passwordConfirmation: 'clave5678' }),
       'emailInUse'
     )
@@ -81,15 +82,15 @@ describe('updateUser', () => {
   })
 
   it('CP-12: con un administrador, no permite editarlo', async () => {
-    await expectUserError(updateUser(adminId, { name: 'Otro nombre', email: 'admin@example.com' }), 'protected')
+    await expectServiceError(updateUser(adminId, { name: 'Otro nombre', email: 'admin@example.com' }), 'protected')
   })
 
   it('CP-13: con el correo de otro usuario, no lo cambia', async () => {
-    await expectUserError(updateUser(basicUserId, { name: 'Básica', email: 'admin@example.com' }), 'emailInUse')
+    await expectServiceError(updateUser(basicUserId, { name: 'Básica', email: 'admin@example.com' }), 'emailInUse')
   })
 
   it('CP-14: con un usuario que no existe, avisa que no existe', async () => {
-    await expectUserError(updateUser(9999, { name: 'Nadie', email: 'nadie@example.com' }), 'notFound')
+    await expectServiceError(updateUser(9999, { name: 'Nadie', email: 'nadie@example.com' }), 'notFound')
   })
 })
 
@@ -101,7 +102,7 @@ describe('deleteUser', () => {
   })
 
   it('CP-16: con un administrador, no permite eliminarlo', async () => {
-    await expectUserError(deleteUser(adminId), 'protected')
+    await expectServiceError(deleteUser(adminId), 'protected')
     expect(await prisma.user.count()).toBe(2)
   })
 })

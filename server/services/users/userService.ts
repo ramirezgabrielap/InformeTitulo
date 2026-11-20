@@ -3,18 +3,12 @@ import {
   deleteUserById, findUserByEmail, findUserById, insertUser, listUsers, updateUserById
 } from '../../repositories/userRepository'
 import { passwordHasher } from '../../utils/passwordHasher'
-
-export type UserErrorReason = 'notFound' | 'protected' | 'emailInUse'
-
-export class UserError extends Error {
-  constructor(readonly reason: UserErrorReason, message: string) {
-    super(message)
-  }
-}
+import { compareSpanish } from '../compareSpanish'
+import { ServiceError } from '../serviceError'
 
 export async function getUsers() {
   const users = await listUsers()
-  return users.sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }))
+  return users.sort((a, b) => compareSpanish(a.name, b.name))
 }
 
 export async function createUser({ name, email, password }: CreateUserInput) {
@@ -36,11 +30,11 @@ export async function deleteUser(id: number) {
 
 async function ensureUserIsEditable(id: number) {
   const user = await findUserById(id)
-  if (!user) throw new UserError('notFound', 'El usuario no existe.')
-  if (user.isAdmin) throw new UserError('protected', 'Un administrador no se puede editar ni eliminar.')
+  if (!user) throw new ServiceError('notFound', 'El usuario no existe.')
+  if (user.isAdmin) throw new ServiceError('protected', 'Un administrador no se puede editar ni eliminar.')
 }
 
 async function ensureEmailIsFree(email: string, ownerId?: number) {
   const user = await findUserByEmail(email)
-  if (user && user.id !== ownerId) throw new UserError('emailInUse', 'Ya existe un usuario con ese correo.')
+  if (user && user.id !== ownerId) throw new ServiceError('emailInUse', 'Ya existe un usuario con ese correo.')
 }

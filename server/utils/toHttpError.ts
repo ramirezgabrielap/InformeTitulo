@@ -1,0 +1,14 @@
+import { ServiceError } from '../services/serviceError'
+import type { ServiceErrorReason } from '../services/serviceError'
+
+const STATUS_BY_REASON: Record<ServiceErrorReason, number> = {
+  notFound: 404,
+  protected: 403,
+  emailInUse: 409,
+  brandNotAssignable: 400
+}
+
+export function toHttpError(error: unknown) {
+  if (!(error instanceof ServiceError)) return error
+  return createError({ status: STATUS_BY_REASON[error.reason], message: error.message })
+}

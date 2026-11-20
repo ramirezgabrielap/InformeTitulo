@@ -7,6 +7,6 @@ export default defineEventHandler(async (event) => {
     await deleteUser(id)
     setResponseStatus(event, 204)
   } catch (error) {
-    throw toUserHttpError(error)
+    throw toHttpError(error)
   }
 })

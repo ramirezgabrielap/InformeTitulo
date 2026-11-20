@@ -8,6 +8,6 @@ export default defineEventHandler(async (event) => {
   try {
     return await updateUser(id, input)
   } catch (error) {
-    throw toUserHttpError(error)
+    throw toHttpError(error)
   }
 })

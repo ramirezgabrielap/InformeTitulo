@@ -1,13 +1,7 @@
 import { z } from 'zod'
-import { formatPersonName } from '../utils/formatPersonName'
+import { emailSchema, personNameSchema } from './personFields'
 
-const nameSchema = z.string().trim().min(1, 'Ingresa el nombre.').transform(formatPersonName)
-
-const emailSchema = z.string()
-  .trim()
-  .toLowerCase()
-  .min(1, 'Ingresa el correo.')
-  .pipe(z.email('Ingresa un correo válido.'))
+const nameSchema = personNameSchema('Ingresa el nombre.')
 
 export const passwordSchema = z.string()
   .min(8, 'Debe tener al menos 8 caracteres.')

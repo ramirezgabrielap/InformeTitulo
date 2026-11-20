@@ -7,6 +7,6 @@ export default defineEventHandler(async (event) => {
   try {
     return await createUser(input)
   } catch (error) {
-    throw toUserHttpError(error)
+    throw toHttpError(error)
   }
 })
