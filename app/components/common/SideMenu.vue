@@ -48,14 +48,7 @@ const groups: MenuGroup[] = [
 
 <template>
   <aside class="fixed inset-y-0 left-0 flex w-(--sidebar-width) flex-col">
-    <div class="flex items-center gap-[9px] pt-3.5 pr-3.5 pb-2.5 pl-[18px]">
-      <div class="grid size-[22px] place-items-center rounded-sm bg-blue text-[11px] font-bold tracking-[-.02em] text-white">
-        C
-      </div>
-      <div class="text-[13.5px] font-semibold">
-        <span class="font-bold text-blue">CENCO</span>mpliance
-      </div>
-    </div>
+    <AppLogo class="pt-3.5 pr-3.5 pb-2.5 pl-[18px]" />
 
     <nav class="flex-1 overflow-y-auto pt-1 pr-2.5 pb-4 pl-3">
       <SideMenuItem v-bind="home" />
@@ -67,5 +60,9 @@ const groups: MenuGroup[] = [
         <SideMenuItem v-for="item in group.items" :key="item.to" v-bind="item" />
       </div>
     </nav>
+
+    <div class="pt-2 pr-2.5 pb-3 pl-3">
+      <UserMenu />
+    </div>
   </aside>
 </template>
