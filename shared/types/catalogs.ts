@@ -10,3 +10,15 @@ export interface SpecialistRow {
   email: string
   brands: BrandOption[]
 }
+
+export type BrandAdministration = 'LICENSING' | 'EXTERNAL'
+
+export interface BrandRow {
+  id: number
+  name: string
+  administration: BrandAdministration
+  logo: string | null
+  specialist: { id: number, name: string, lastName: string } | null
+  productCount: number
+  isFree: boolean
+}
