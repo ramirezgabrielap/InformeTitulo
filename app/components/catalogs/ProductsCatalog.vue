@@ -42,7 +42,7 @@ const { data: products, refresh: refreshProducts } = useFetch<{ rows: ProductRow
   '/api/catalogs/products', { query, default: () => ({ rows: [], total: 0 }) })
 const { data: brands, refresh: refreshBrands } = useFetch<BrandRow[]>('/api/catalogs/brands', { default: () => [] })
 
-const { isFormOpen, errorMessage, isWorking, openForm: showForm, runAction } = useFormActions(
+const { isFormOpen, isConfirmOpen, errorMessage, isWorking, openForm: showForm, runAction } = useFormActions(
   () => Promise.all([refreshProducts(), refreshIndicators()]))
 
 const editingProduct = ref<ProductRow | null>(null)
@@ -109,6 +109,13 @@ function saveProduct(values: ProductInput) {
     : () => $fetch('/api/catalogs/products', { method: 'POST', body: values })
   runAction(request, 'Cambios guardados')
 }
+
+function deleteProduct() {
+  const product = editingProduct.value
+  if (!product) return
+  const request = () => $fetch(`/api/catalogs/products/${product.id}`, { method: 'DELETE' })
+  runAction(request, 'Producto eliminado')
+}
 </script>
 
 <template>
@@ -148,6 +155,17 @@ function saveProduct(values: ProductInput) {
       :error-message="errorMessage"
       :is-saving="isWorking"
       @submit="saveProduct"
+      @delete="isConfirmOpen = true"
     />
+
+    <ConfirmDialog
+      v-model:open="isConfirmOpen"
+      title="¿Eliminar el producto?"
+      confirm-label="Eliminar"
+      :is-working="isWorking"
+      @confirm="deleteProduct"
+    >
+      Se eliminará <b class="font-semibold text-text">{{ editingProduct?.name }}</b>. Esta acción no se puede deshacer.
+    </ConfirmDialog>
   </div>
 </template>

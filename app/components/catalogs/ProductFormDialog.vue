@@ -14,7 +14,10 @@ const props = defineProps<{
   isSaving: boolean
 }>()
 
-const emit = defineEmits<{ submit: [values: ProductInput] }>()
+const emit = defineEmits<{
+  submit: [values: ProductInput]
+  delete: []
+}>()
 
 const isOpen = defineModel<boolean>('open', { required: true })
 
@@ -107,7 +110,16 @@ function submit() {
           </div>
         </div>
 
-        <div class="mt-2.5 flex items-center justify-end gap-2 border-t border-line bg-[#FAFAFB] py-3 pr-4 pl-5">
+        <div class="mt-2.5 flex items-center gap-2 border-t border-line bg-[#FAFAFB] py-3 pr-4 pl-5">
+          <button
+            v-if="product"
+            type="button"
+            class="px-1 text-[12.5px] font-medium text-danger hover:underline"
+            @click="emit('delete')"
+          >
+            Eliminar
+          </button>
+          <span class="flex-1" />
           <Button type="button" variant="outline" @click="isOpen = false">
             Cancelar
           </Button>
