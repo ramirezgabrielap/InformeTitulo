@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ChevronDown } from '@lucide/vue'
 import { DialogDescription } from 'reka-ui'
 import { brandSchema } from '#shared/schemas/brandSchema'
 import type { BrandInput } from '#shared/schemas/brandSchema'
@@ -42,6 +41,10 @@ const logoPreviewUrl = computed(() => {
 
 const isFree = computed(() => props.brand?.isFree ?? false)
 const isSpecialistRequired = computed(() => form.administration === 'LICENSING')
+const specialistOptions = computed(() => props.specialists.map(specialist => ({
+  value: specialist.id,
+  label: `${specialist.name} ${specialist.lastName}`
+})))
 
 const subtitle = computed(() => {
   if (!props.brand) return ''
@@ -174,24 +177,15 @@ function submit() {
             :error="fieldErrors.specialistId"
             :required="!isFree && isSpecialistRequired"
           >
-            <span class="relative block">
-              <select
-                id="brand-specialist"
-                v-model="form.specialistId"
-                :disabled="isFree"
-                :aria-invalid="!!fieldErrors.specialistId"
-                class="h-8 w-full cursor-pointer appearance-none rounded-sm border border-line bg-surface pr-[26px] pl-2.5 text-[13px] text-text outline-none focus-visible:border-blue focus-visible:ring-3 focus-visible:ring-blue/15 aria-invalid:border-danger disabled:cursor-not-allowed disabled:bg-app disabled:text-text-3"
-              >
-                <option :value="null">
-                  {{ isFree ? 'No aplica para marcas gratuitas'
-                    : isSpecialistRequired ? 'Seleccionar especialista…' : 'Sin especialista (opcional)' }}
-                </option>
-                <option v-for="specialist in specialists" :key="specialist.id" :value="specialist.id">
-                  {{ specialist.name }} {{ specialist.lastName }}
-                </option>
-              </select>
-              <ChevronDown class="pointer-events-none absolute top-1/2 right-2 size-3.5 -translate-y-1/2 text-text-3" />
-            </span>
+            <NativeSelect
+              id="brand-specialist"
+              v-model="form.specialistId"
+              :options="specialistOptions"
+              :placeholder="isFree ? 'No aplica para marcas gratuitas'
+                : isSpecialistRequired ? 'Seleccionar especialista…' : 'Sin especialista (opcional)'"
+              :disabled="isFree"
+              :invalid="!!fieldErrors.specialistId"
+            />
           </FormField>
         </div>
 

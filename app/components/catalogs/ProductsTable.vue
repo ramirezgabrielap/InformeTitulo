@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Pencil } from '@lucide/vue'
 import type { ProductRow } from '#shared/types/catalogs'
 
 defineProps<{
@@ -6,6 +7,7 @@ defineProps<{
   emptyMessage: string
 }>()
 
+const emit = defineEmits<{ edit: [product: ProductRow] }>()
 const isDescending = defineModel<boolean>('isDescending', { required: true })
 </script>
 
@@ -21,14 +23,15 @@ const isDescending = defineModel<boolean>('isDescending', { required: true })
         <th class="font-medium">Marca</th>
         <th class="font-medium">Tipo de pago</th>
         <th class="font-medium">Autorización</th>
-        <th class="pr-5 text-right font-medium">Instalaciones</th>
+        <th class="text-right font-medium">Instalaciones</th>
+        <th class="w-12" />
       </tr>
     </thead>
     <tbody>
       <tr v-if="products.length === 0">
-        <td colspan="5" class="h-20 text-center text-text-3">{{ emptyMessage }}</td>
+        <td colspan="6" class="h-20 text-center text-text-3">{{ emptyMessage }}</td>
       </tr>
-      <tr v-for="product in products" :key="product.id" class="h-10 border-b border-line-soft hover:bg-[#FAFAFB]">
+      <tr v-for="product in products" :key="product.id" class="group h-10 border-b border-line-soft hover:bg-[#FAFAFB]">
         <td class="pl-5 font-medium">{{ product.name }}</td>
         <td>
           <NuxtLink to="/catalogs/brands" class="text-blue hover:underline">{{ product.brand.name }}</NuxtLink>
@@ -40,7 +43,18 @@ const isDescending = defineModel<boolean>('isDescending', { required: true })
         <td>
           <AuthorizationBadge :authorization="product.authorization" />
         </td>
-        <td class="pr-5 text-right tabular-nums">{{ formatNumber(product.installations) }}</td>
+        <td class="text-right tabular-nums">{{ formatNumber(product.installations) }}</td>
+        <td class="pr-3 text-right">
+          <Button
+            variant="ghost"
+            size="icon"
+            class="opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+            :aria-label="`Editar ${product.name}`"
+            @click="emit('edit', product)"
+          >
+            <Pencil />
+          </Button>
+        </td>
       </tr>
     </tbody>
   </table>

@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { Plus } from '@lucide/vue'
 import { refDebounced } from '@vueuse/core'
+import type { ProductInput } from '#shared/schemas/productSchema'
 import type { BrandRow, ProductRow } from '#shared/types/catalogs'
 import type { StatItem } from '../common/StatsStrip.vue'
 
@@ -35,12 +37,15 @@ const query = computed(() => ({
   isDescending: isDescending.value
 }))
 
-const { data: indicators } = useFetch('/api/catalogs/products/indicators')
-const { data: products } = useFetch<{ rows: ProductRow[], total: number }>('/api/catalogs/products', {
-  query,
-  default: () => ({ rows: [], total: 0 })
-})
-const { data: brands } = useFetch<BrandRow[]>('/api/catalogs/brands', { default: () => [] })
+const { data: indicators, refresh: refreshIndicators } = useFetch('/api/catalogs/products/indicators')
+const { data: products, refresh: refreshProducts } = useFetch<{ rows: ProductRow[], total: number }>(
+  '/api/catalogs/products', { query, default: () => ({ rows: [], total: 0 }) })
+const { data: brands, refresh: refreshBrands } = useFetch<BrandRow[]>('/api/catalogs/brands', { default: () => [] })
+
+const { isFormOpen, errorMessage, isWorking, openForm: showForm, runAction } = useFormActions(
+  () => Promise.all([refreshProducts(), refreshIndicators()]))
+
+const editingProduct = ref<ProductRow | null>(null)
 
 const brandOptions = computed(() => brands.value.map(brand => ({ value: String(brand.id), label: brand.name })))
 
@@ -90,11 +95,31 @@ function formatPercent(part: number, total: number) {
 function clearFilters() {
   for (const filter of filters) filter.value = ''
 }
+
+function openForm(product: ProductRow | null) {
+  editingProduct.value = product
+  refreshBrands()
+  showForm()
+}
+
+function saveProduct(values: ProductInput) {
+  const product = editingProduct.value
+  const request = product
+    ? () => $fetch(`/api/catalogs/products/${product.id}`, { method: 'PUT', body: values })
+    : () => $fetch('/api/catalogs/products', { method: 'POST', body: values })
+  runAction(request, 'Cambios guardados')
+}
 </script>
 
 <template>
   <div>
-    <PageHeader title="Productos" />
+    <PageHeader title="Productos">
+      <template #actions>
+        <Button @click="openForm(null)">
+          <Plus /> Nuevo producto
+        </Button>
+      </template>
+    </PageHeader>
     <StatsStrip :items="stats" />
     <ListToolbar
       v-model:search="search"
@@ -108,7 +133,21 @@ function clearFilters() {
       <FilterSelect v-model="authorizationFilter" label="Autorización" :options="AUTHORIZATION_OPTIONS" />
       <FilterSelect v-model="classificationFilter" label="Clasificación" :options="CLASSIFICATION_OPTIONS" />
     </ListToolbar>
-    <ProductsTable v-model:is-descending="isDescending" :products="products.rows" :empty-message="emptyMessage" />
+    <ProductsTable
+      v-model:is-descending="isDescending"
+      :products="products.rows"
+      :empty-message="emptyMessage"
+      @edit="openForm"
+    />
     <TablePagination v-model:page="page" v-model:page-size="pageSize" :total="products.total" />
+
+    <ProductFormDialog
+      v-model:open="isFormOpen"
+      :product="editingProduct"
+      :brands="brands"
+      :error-message="errorMessage"
+      :is-saving="isWorking"
+      @submit="saveProduct"
+    />
   </div>
 </template>
