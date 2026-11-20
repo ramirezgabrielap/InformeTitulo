@@ -10,7 +10,8 @@ const STATUS_BY_REASON: Record<ServiceErrorReason, number> = {
   specialistRequired: 400,
   specialistNotFound: 400,
   hasProducts: 409,
-  invalidLogo: 400
+  invalidLogo: 400,
+  brandNotFound: 400
 }
 
 export function toHttpError(error: unknown) {

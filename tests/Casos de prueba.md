@@ -71,3 +71,16 @@ Ejecutar: `npm test`. Cobertura de `server/services/` (meta: 60 %): `npm run tes
 | CP-63 | `brandLogoService.test.ts` | Marca 999, que no existe | `saveBrandLogo` | Error `notFound` |
 | CP-64 | `brandLogoService.test.ts` | Marca con logo; se quita dos veces | `removeBrandLogo` | Queda sin logo, se borra el archivo y la segunda vez no falla |
 | CP-65 | `brandLogoService.test.ts` | Marca sin productos y con logo | `deleteBrand` | Se borra también el archivo del logo |
+| CP-66 | `productService.test.ts` | 4 productos, sin filtros | `getProducts` | Total 4, orden `Alfa`, `Bravo`, `Charlie`, `Delta`, cada uno con su marca |
+| CP-67 | `productService.test.ts` | 30 productos; página 2 de 25, descendente | `getProducts` | Total 30; `Producto 05` a `Producto 01` |
+| CP-68 | `productService.test.ts` | Búsqueda `nube` | `getProducts` | Encuentra `Visor` (marca `Nubetec`) y `Editor NUBE`; no `Planilla` |
+| CP-69 | `productService.test.ts` | Marca `Nubetec`, Pago y No autorizado | `getProducts` | Solo `Buscado` |
+| CP-70 | `productService.test.ts` | Un producto clasificado, uno sin tipo de pago y uno sin autorización | `getProducts` | Pendientes: `Sin autorización` y `Sin tipo`; clasificados: `Clasificado` |
+| CP-71 | `productService.test.ts` | Consulta vacía; tamaño de página 30 | `productListQuerySchema` | Página 1 de 25, ascendente; 30 se rechaza |
+| CP-72 | `productService.test.ts` | 2 de pago (100 y 50 instalaciones), 1 Free (30), 1 pendiente (20) | `getProductIndicators` | 4 productos, 2 de pago, 2 autorizados, 1 no autorizado, 200 instalaciones, 150 de pago |
+| CP-73 | `productService.test.ts` | `Visor`, Freemium, Autorizado | `createProduct` | Lo crea con 0 instalaciones |
+| CP-74 | `productService.test.ts` | Ya existe `Visor` | `createProduct` | Error `nameInUse` |
+| CP-75 | `productService.test.ts` | Marca 999, que no existe | `createProduct` | Error `brandNotFound` |
+| CP-76 | `productService.test.ts` | Producto pendiente con 75 instalaciones; se clasifica Pago y No autorizado | `updateProduct` | Queda clasificado y conserva las 75 instalaciones |
+| CP-77 | `productService.test.ts` | Producto 999, que no existe | `updateProduct` | Error `notFound` |
+| CP-78 | `productService.test.ts` | Producto existente; luego el mismo id | `deleteProduct` | Lo elimina; la segunda vez, error `notFound` |
