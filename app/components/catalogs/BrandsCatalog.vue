@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { Plus } from '@lucide/vue'
+import type { BrandInput } from '#shared/schemas/brandSchema'
 import type { BrandRow, SpecialistRow } from '#shared/types/catalogs'
 import type { StatItem } from '../common/StatsStrip.vue'
 
@@ -9,9 +11,15 @@ const ADMINISTRATION_FILTER_OPTIONS = [
 ]
 const WITHOUT_SPECIALIST = 'none'
 
-const { data: indicators } = useFetch('/api/catalogs/brands/indicators')
-const { data: brands } = useFetch<BrandRow[]>('/api/catalogs/brands', { default: () => [] })
-const { data: specialists } = useFetch<SpecialistRow[]>('/api/catalogs/specialists', { default: () => [] })
+const { data: indicators, refresh: refreshIndicators } = useFetch('/api/catalogs/brands/indicators')
+const { data: brands, refresh: refreshBrands } = useFetch<BrandRow[]>('/api/catalogs/brands', { default: () => [] })
+const { data: specialists, refresh: refreshSpecialists } = useFetch<SpecialistRow[]>(
+  '/api/catalogs/specialists', { default: () => [] })
+
+const { isFormOpen, errorMessage, isWorking, openForm: showForm, runAction } = useFormActions(
+  () => Promise.all([refreshBrands(), refreshIndicators()]))
+
+const editingBrand = ref<BrandRow | null>(null)
 
 const search = ref('')
 const administrationFilter = ref('')
@@ -75,11 +83,31 @@ function clearFilters() {
   administrationFilter.value = ''
   specialistFilter.value = ''
 }
+
+function openForm(brand: BrandRow | null) {
+  editingBrand.value = brand
+  refreshSpecialists()
+  showForm()
+}
+
+function saveBrand(values: BrandInput) {
+  const brand = editingBrand.value
+  const request = brand
+    ? () => $fetch(`/api/catalogs/brands/${brand.id}`, { method: 'PUT', body: values })
+    : () => $fetch('/api/catalogs/brands', { method: 'POST', body: values })
+  runAction(request, 'Cambios guardados')
+}
 </script>
 
 <template>
   <div>
-    <PageHeader title="Marcas" />
+    <PageHeader title="Marcas">
+      <template #actions>
+        <Button @click="openForm(null)">
+          <Plus /> Nueva marca
+        </Button>
+      </template>
+    </PageHeader>
     <StatsStrip :items="stats" />
     <ListToolbar
       v-model:search="search"
@@ -91,7 +119,16 @@ function clearFilters() {
       <FilterSelect v-model="administrationFilter" label="Administración" :options="ADMINISTRATION_FILTER_OPTIONS" />
       <FilterSelect v-model="specialistFilter" label="Especialista" :options="specialistFilterOptions" />
     </ListToolbar>
-    <BrandsTable v-model:is-descending="isDescending" :brands="pageRows" :empty-message="emptyMessage" />
+    <BrandsTable v-model:is-descending="isDescending" :brands="pageRows" :empty-message="emptyMessage" @edit="openForm" />
     <TablePagination v-model:page="page" v-model:page-size="pageSize" :total="filteredBrands.length" />
+
+    <BrandFormDialog
+      v-model:open="isFormOpen"
+      :brand="editingBrand"
+      :specialists="specialists"
+      :error-message="errorMessage"
+      :is-saving="isWorking"
+      @submit="saveBrand"
+    />
   </div>
 </template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Pencil } from '@lucide/vue'
 import type { BrandRow } from '#shared/types/catalogs'
 
 defineProps<{
@@ -6,6 +7,7 @@ defineProps<{
   emptyMessage: string
 }>()
 
+const emit = defineEmits<{ edit: [brand: BrandRow] }>()
 const isDescending = defineModel<boolean>('isDescending', { required: true })
 </script>
 
@@ -20,14 +22,15 @@ const isDescending = defineModel<boolean>('isDescending', { required: true })
         </th>
         <th class="font-medium">Administración</th>
         <th class="font-medium">Especialista</th>
-        <th class="pr-5 text-right font-medium">Productos</th>
+        <th class="text-right font-medium">Productos</th>
+        <th class="w-12" />
       </tr>
     </thead>
     <tbody>
       <tr v-if="brands.length === 0">
-        <td colspan="4" class="h-20 text-center text-text-3">{{ emptyMessage }}</td>
+        <td colspan="5" class="h-20 text-center text-text-3">{{ emptyMessage }}</td>
       </tr>
-      <tr v-for="brand in brands" :key="brand.id" class="h-10 border-b border-line-soft hover:bg-[#FAFAFB]">
+      <tr v-for="brand in brands" :key="brand.id" class="group h-10 border-b border-line-soft hover:bg-[#FAFAFB]">
         <td class="pl-5">
           <span class="flex items-center gap-2.5 font-medium">
             <span
@@ -46,10 +49,21 @@ const isDescending = defineModel<boolean>('isDescending', { required: true })
           <template v-if="brand.specialist">{{ brand.specialist.name }} {{ brand.specialist.lastName }}</template>
           <span v-else class="text-text-3">—</span>
         </td>
-        <td class="pr-5 text-right tabular-nums">
+        <td class="text-right tabular-nums">
           <NuxtLink :to="{ path: '/catalogs/products', query: { brand: brand.id } }" class="text-blue hover:underline">
             {{ formatNumber(brand.productCount) }}
           </NuxtLink>
+        </td>
+        <td class="pr-3 text-right">
+          <Button
+            variant="ghost"
+            size="icon"
+            class="opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+            :aria-label="`Editar ${brand.name}`"
+            @click="emit('edit', brand)"
+          >
+            <Pencil />
+          </Button>
         </td>
       </tr>
     </tbody>
