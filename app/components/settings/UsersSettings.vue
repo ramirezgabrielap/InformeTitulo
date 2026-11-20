@@ -26,7 +26,8 @@ function saveUser(values: CreateUserInput | UpdateUserInput) {
 function deleteUser() {
   const user = editingUser.value
   if (!user) return
-  runAction(() => $fetch(`/api/settings/users/${user.id}`, { method: 'DELETE' }), 'Usuario eliminado')
+  const request = () => $fetch(`/api/settings/users/${user.id}`, { method: 'DELETE' })
+  runAction(request, 'Usuario eliminado')
 }
 </script>
 

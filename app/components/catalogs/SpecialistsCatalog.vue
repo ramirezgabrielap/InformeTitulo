@@ -74,7 +74,8 @@ function saveSpecialist(values: SpecialistInput) {
 function deleteSpecialist() {
   const specialist = editingSpecialist.value
   if (!specialist) return
-  runAction(() => $fetch(`/api/catalogs/specialists/${specialist.id}`, { method: 'DELETE' }), 'Especialista eliminado')
+  const request = () => $fetch(`/api/catalogs/specialists/${specialist.id}`, { method: 'DELETE' })
+  runAction(request, 'Especialista eliminado')
 }
 </script>
 
