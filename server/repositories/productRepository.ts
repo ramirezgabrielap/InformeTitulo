@@ -55,3 +55,9 @@ export async function deleteProductById(id: number) {
   const prisma = await getPrisma()
   await prisma.product.delete({ where: { id } })
 }
+
+export async function sumInstallationsByBrand(where: Prisma.ProductWhereInput = {}) {
+  const prisma = await getPrisma()
+  const groups = await prisma.product.groupBy({ by: ['brandId'], where, _sum: { installations: true } })
+  return new Map(groups.map(group => [group.brandId, group._sum.installations ?? 0]))
+}

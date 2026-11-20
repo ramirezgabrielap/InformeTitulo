@@ -86,3 +86,7 @@ Ejecutar: `npm test`. Cobertura de `server/services/` (meta: 60 %): `npm run tes
 | CP-78 | `productService.test.ts` | Producto existente; luego el mismo id | `deleteProduct` | Lo elimina; la segunda vez, error `notFound` |
 | CP-79 | `productService.test.ts` | Existe `Podman`; se crea `podman` | `createProduct` | Error `nameInUse` |
 | CP-80 | `productService.test.ts` | `AWB Host`, `Access 2003`, `adobe Reader`, `AX88772C` | `getProducts` | Orden `Access 2003`, `adobe Reader`, `AWB Host`, `AX88772C` |
+| CP-81 | `brandReportService.test.ts` | Licen con especialista, externa con especialista, externa sin especialista, marca sin productos y marca con solo Free | `getBrandReport` | 5 marcas: 1 Licen, 3 externas, 1 gratuita y 2 sin especialista (la gratuita no cuenta) |
+| CP-82 | `brandReportService.test.ts` | `Nubetec` con Pago 300 + 200, Free 1.000 y pendiente 1.000; `Planilla` con Pago 700; `Visor` solo Freemium | `getBrandReport` | Top: `Planilla` 700 y `Nubetec` 500; `Visor` no aparece |
+| CP-83 | `brandReportService.test.ts` | 12 marcas de Pago; `Ápice` empata con `Marca 11` en 110 | `getBrandReport` | 10 marcas, partiendo por `Ápice`, `Marca 11`, `Marca 10`, y terminando en `Marca 03` |
+| CP-84 | `brandReportService.test.ts` | Sin marcas | `getBrandReport` | Todos los totales en 0 y el top vacío |

@@ -1,0 +1,91 @@
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { Administration, PaymentType, PrismaClient } from '../server/generated/prisma/client'
+import { getBrandReport } from '../server/services/reports/brandReportService'
+import { createTestDatabase } from './helpers/createTestDatabase'
+
+let prisma: PrismaClient
+
+vi.mock('../server/utils/database', async (importOriginal) => {
+  const original = await importOriginal<typeof import('../server/utils/database')>()
+  return { ...original, getPrisma: () => Promise.resolve(prisma) }
+})
+
+beforeEach(async () => {
+  await prisma?.$disconnect()
+  prisma = await createTestDatabase()
+})
+
+afterAll(async () => {
+  await prisma.$disconnect()
+})
+
+interface ProductData {
+  paymentType: PaymentType | null
+  installations: number
+}
+
+async function createBrandRecord(
+  name: string,
+  products: ProductData[] = [],
+  administration: Administration = 'EXTERNAL',
+  hasSpecialist = false
+) {
+  const specialist = hasSpecialist
+    ? await prisma.specialist.create({ data: { name: 'Ana', lastName: 'Rojas', email: `${name}@example.com` } })
+    : null
+  const brand = await prisma.brand.create({ data: { name, administration, specialistId: specialist?.id } })
+  for (const [index, product] of products.entries()) {
+    await prisma.product.create({ data: { name: `${name} producto ${index + 1}`, brandId: brand.id, ...product } })
+  }
+}
+
+describe('getBrandReport', () => {
+  it('CP-81: cuenta las marcas por administración y las no gratuitas sin especialista', async () => {
+    await createBrandRecord('Licen', [{ paymentType: 'PAID', installations: 10 }], 'LICENSING', true)
+    await createBrandRecord('Externa con especialista', [{ paymentType: 'FREEMIUM', installations: 5 }], 'EXTERNAL', true)
+    await createBrandRecord('Externa sin especialista', [{ paymentType: 'INCLUDED', installations: 5 }])
+    await createBrandRecord('Sin productos')
+    await createBrandRecord('Gratuita', [{ paymentType: 'FREE', installations: 99 }])
+
+    const report = await getBrandReport()
+
+    expect(report).toMatchObject({ brands: 5, licensing: 1, external: 3, free: 1, withoutSpecialist: 2 })
+  })
+
+  it('CP-82: el top suma solo instalaciones de Pago y deja fuera las marcas sin Pago', async () => {
+    await createBrandRecord('Nubetec', [
+      { paymentType: 'PAID', installations: 300 },
+      { paymentType: 'PAID', installations: 200 },
+      { paymentType: 'FREE', installations: 1000 },
+      { paymentType: null, installations: 1000 }
+    ], 'LICENSING', true)
+    await createBrandRecord('Planilla', [{ paymentType: 'PAID', installations: 700 }])
+    await createBrandRecord('Visor', [{ paymentType: 'FREEMIUM', installations: 900 }])
+
+    const { topPaidBrands } = await getBrandReport()
+
+    expect(topPaidBrands).toEqual([
+      { name: 'Planilla', administration: 'EXTERNAL', installations: 700 },
+      { name: 'Nubetec', administration: 'LICENSING', installations: 500 }
+    ])
+  })
+
+  it('CP-83: con 12 marcas de Pago, entrega las 10 con más instalaciones y desempata por nombre', async () => {
+    for (let index = 1; index <= 11; index++) {
+      await createBrandRecord(`Marca ${String(index).padStart(2, '0')}`, [{ paymentType: 'PAID', installations: index * 10 }])
+    }
+    await createBrandRecord('Ápice', [{ paymentType: 'PAID', installations: 110 }])
+
+    const { topPaidBrands } = await getBrandReport()
+
+    expect(topPaidBrands).toHaveLength(10)
+    expect(topPaidBrands.slice(0, 3).map(brand => brand.name)).toEqual(['Ápice', 'Marca 11', 'Marca 10'])
+    expect(topPaidBrands.at(-1)?.name).toBe('Marca 03')
+  })
+
+  it('CP-84: sin marcas, entrega todo en cero y el top vacío', async () => {
+    const report = await getBrandReport()
+
+    expect(report).toEqual({ brands: 0, licensing: 0, external: 0, free: 0, withoutSpecialist: 0, topPaidBrands: [] })
+  })
+})
