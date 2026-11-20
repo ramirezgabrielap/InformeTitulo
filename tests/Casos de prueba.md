@@ -51,3 +51,16 @@ Ejecutar: `npm test`. Cobertura de `server/services/` (meta: 60 %): `npm run tes
 | CP-43 | `listUtils.test.ts` | Página 3 de 5 | `getPageItems` | `1 2 3 4 5`, sin puntos suspensivos |
 | CP-44 | `listUtils.test.ts` | Páginas 1, 5 y 10 de 10 | `getPageItems` | `1 2 3 4 5 … 10`, `1 … 4 5 6 … 10` y `1 … 6 7 8 9 10` |
 | CP-45 | `listUtils.test.ts` | Búsquedas `alvaro`, `  EXAMPLE `, `pérez` y texto vacío | `matchesSearch` | Encuentra `Álvaro Soto` y el correo `ana@example.com`; `pérez` no coincide; sin texto, todo coincide |
+| CP-46 | `brandService.test.ts` | Marcas `Zeta` (2 Free), `Ápice` (Free + Freemium, con especialista) y `Beta` (sin productos) | `getBrands` | Orden `Ápice`, `Beta`, `Zeta`; productos 2, 0 y 2; solo `Zeta` es gratuita; `Ápice` trae su especialista |
+| CP-47 | `brandService.test.ts` | Una marca Licen con solo Free, dos Licen de pago o pendiente con el mismo especialista y una Externa de pago | `getBrandIndicators` | 4 marcas, 1 gratuita, 2 Licen, 1 Externa, 1 especialista a cargo |
+| CP-48 | `brandService.test.ts` | `Nubetec`, Administra Licen, con especialista | `createBrand` | La crea con esos datos |
+| CP-49 | `brandService.test.ts` | `Nubetec`, Marca Externa, sin especialista | `createBrand` | La crea |
+| CP-50 | `brandService.test.ts` | `Nubetec`, Administra Licen, sin especialista | `createBrand` | Error `specialistRequired` |
+| CP-51 | `brandService.test.ts` | Existe `Nubetéc`; se crea `NUBETEC` | `createBrand` | Error `nameInUse` |
+| CP-52 | `brandService.test.ts` | Especialista 999, que no existe | `createBrand` | Error `specialistNotFound` |
+| CP-53 | `brandService.test.ts` | Marca de pago que cambia a Licen con especialista y conserva su nombre | `updateBrand` | La actualiza |
+| CP-54 | `brandService.test.ts` | Marca con solo productos Free; se envía un especialista | `updateBrand` | La guarda sin especialista |
+| CP-55 | `brandService.test.ts` | Marca 999, que no existe | `updateBrand` | Error `notFound` |
+| CP-56 | `brandService.test.ts` | Marca sin productos | `deleteBrand` | La elimina |
+| CP-57 | `brandService.test.ts` | Marca con un producto | `deleteBrand` | Error `hasProducts` y la marca sigue |
+| CP-58 | `brandService.test.ts` | Marca 999, que no existe | `deleteBrand` | Error `notFound` |

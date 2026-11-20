@@ -5,7 +5,11 @@ const STATUS_BY_REASON: Record<ServiceErrorReason, number> = {
   notFound: 404,
   protected: 403,
   emailInUse: 409,
-  brandNotAssignable: 400
+  brandNotAssignable: 400,
+  nameInUse: 409,
+  specialistRequired: 400,
+  specialistNotFound: 400,
+  hasProducts: 409
 }
 
 export function toHttpError(error: unknown) {

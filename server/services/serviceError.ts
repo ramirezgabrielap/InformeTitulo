@@ -1,4 +1,6 @@
-export type ServiceErrorReason = 'notFound' | 'protected' | 'emailInUse' | 'brandNotAssignable'
+export type ServiceErrorReason =
+  | 'notFound' | 'protected' | 'emailInUse' | 'brandNotAssignable'
+  | 'nameInUse' | 'specialistRequired' | 'specialistNotFound' | 'hasProducts'
 
 export class ServiceError extends Error {
   constructor(readonly reason: ServiceErrorReason, message: string) {
