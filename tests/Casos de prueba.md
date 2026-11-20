@@ -48,3 +48,6 @@ Ejecutar: `npm test`. Cobertura de `server/services/` (meta: 60 %): `npm run tes
 | CP-40 | `specialistService.test.ts` | Marcas: todo Free, Free + Pago, sin productos, Free + pendiente | `getAssignableBrands` | Solo las no gratuitas, en orden: Datamar, Ébano, Nubetec |
 | CP-41 | `specialistSchema.test.ts` | `  maría josé `, `DE LA fuente`, ` Maria.Fuente@Example.COM `, marcas `[3, 3, 5]` | Validar con `specialistSchema` | `María José`, `De la Fuente`, `maria.fuente@example.com`, marcas `[3, 5]` |
 | CP-42 | `specialistSchema.test.ts` | Nombre y apellido vacíos, sin marcas | Validar con `specialistSchema` | "Ingresa el nombre." e "Ingresa el apellido."; sin marcas, lista vacía |
+| CP-43 | `listUtils.test.ts` | Página 3 de 5 | `getPageItems` | `1 2 3 4 5`, sin puntos suspensivos |
+| CP-44 | `listUtils.test.ts` | Páginas 1, 5 y 10 de 10 | `getPageItems` | `1 2 3 4 5 … 10`, `1 … 4 5 6 … 10` y `1 … 6 7 8 9 10` |
+| CP-45 | `listUtils.test.ts` | Búsquedas `alvaro`, `  EXAMPLE `, `pérez` y texto vacío | `matchesSearch` | Encuentra `Álvaro Soto` y el correo `ana@example.com`; `pérez` no coincide; sin texto, todo coincide |
