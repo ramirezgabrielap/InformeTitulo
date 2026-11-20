@@ -16,7 +16,7 @@ const { data: brands, refresh: refreshBrands } = useFetch<BrandRow[]>('/api/cata
 const { data: specialists, refresh: refreshSpecialists } = useFetch<SpecialistRow[]>(
   '/api/catalogs/specialists', { default: () => [] })
 
-const { isFormOpen, errorMessage, isWorking, openForm: showForm, runAction } = useFormActions(
+const { isFormOpen, isConfirmOpen, errorMessage, isWorking, openForm: showForm, runAction } = useFormActions(
   () => Promise.all([refreshBrands(), refreshIndicators()]))
 
 const editingBrand = ref<BrandRow | null>(null)
@@ -97,6 +97,13 @@ function saveBrand(values: BrandInput) {
     : () => $fetch('/api/catalogs/brands', { method: 'POST', body: values })
   runAction(request, 'Cambios guardados')
 }
+
+function deleteBrand() {
+  const brand = editingBrand.value
+  if (!brand) return
+  const request = () => $fetch(`/api/catalogs/brands/${brand.id}`, { method: 'DELETE' })
+  runAction(request, 'Marca eliminada')
+}
 </script>
 
 <template>
@@ -129,6 +136,17 @@ function saveBrand(values: BrandInput) {
       :error-message="errorMessage"
       :is-saving="isWorking"
       @submit="saveBrand"
+      @delete="isConfirmOpen = true"
     />
+
+    <ConfirmDialog
+      v-model:open="isConfirmOpen"
+      title="¿Eliminar la marca?"
+      confirm-label="Eliminar"
+      :is-working="isWorking"
+      @confirm="deleteBrand"
+    >
+      Se eliminará <b class="font-semibold text-text">{{ editingBrand?.name }}</b>. Esta acción no se puede deshacer.
+    </ConfirmDialog>
   </div>
 </template>
