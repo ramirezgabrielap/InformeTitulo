@@ -16,3 +16,54 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 }
+
+enum Administration {
+  LICENSING
+  EXTERNAL
+}
+
+enum PaymentType {
+  FREE
+  FREEMIUM
+  PAID
+  INCLUDED
+}
+
+enum Authorization {
+  AUTHORIZED
+  UNAUTHORIZED
+}
+
+model Specialist {
+  id        Int      @id @default(autoincrement())
+  name      String
+  lastName  String
+  email     String   @unique
+  brands    Brand[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Brand {
+  id             Int            @id @default(autoincrement())
+  name           String         @unique
+  administration Administration
+  logo           String?
+  specialistId   Int?
+  specialist     Specialist?    @relation(fields: [specialistId], references: [id])
+  products       Product[]
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+}
+
+model Product {
+  id            Int            @id @default(autoincrement())
+  name          String         @unique
+  paymentType   PaymentType?
+  authorization Authorization?
+  installations Int            @default(0)
+  brandId       Int
+  brand         Brand          @relation(fields: [brandId], references: [id])
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}

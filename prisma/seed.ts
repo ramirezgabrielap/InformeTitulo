@@ -4,7 +4,7 @@ import { createPrismaClient } from '../server/utils/database'
 async function main() {
   const prisma = await createPrismaClient()
   try {
-    console.log('Semilla: todavía no hay datos simulados que cargar.')
+    console.log('Sin semilla: la base parte vacía y los datos de prueba se crean en las pruebas.')
   } finally {
     await prisma.$disconnect()
   }

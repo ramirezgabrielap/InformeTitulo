@@ -13,7 +13,8 @@ Resumen de lo acordado al definir el stack tecnológico. Documento completo con 
 - **Sección Usuarios (decidido 19-11-2026):** se creará más adelante, para administrar los usuarios de la plataforma. **Creada el 20-11-2026** dentro de Configuración (ver "Configuración → Usuarios").
 - La bitácora de uso (RF-12) registra al usuario que inició sesión, no al usuario de Windows (consecuencia del login, 19-11-2026).
 - **Datos simulados (confirmado 19-11-2026):** en este desarrollo todos los datos son simulados: archivos SCCM, catálogo, especialistas y usuarios. No se permite usar datos reales de Cencosud para estas pruebas. Los volúmenes de abajo sirven para dimensionar los datos de prueba.
-- **Ubicación de la base de datos (decidido 19-11-2026):** el archivo SQLite y sus archivos WAL van en `CENCOmpliance/data/`. Esa carpeta se excluye en el `.gitignore`. Los datos simulados se generan con un script de semilla (`prisma db seed`), que sí se versiona, para recrear la base desde cero. El respaldo con `VACUUM INTO` es opcional: si la base se daña, se regenera con la semilla. Si a futuro se usan datos reales, la base se movería a `%LOCALAPPDATA%\CENCOmpliance\` con respaldo obligatorio. El proyecto no debe quedar en una carpeta sincronizada por OneDrive mientras el servidor escribe en la base (en el PC actual OneDrive no está activo).
+- **Sin semilla (decidido 20-11-2026, decisión de la alumna):** la base de la plataforma parte vacía y los datos se crean desde las pantallas. Los datos simulados solo se inyectan dentro de las pruebas (base en memoria), cuando una prueba los necesita. `prisma/seed.ts` queda vacío.
+- **Ubicación de la base de datos (decidido 19-11-2026):** el archivo SQLite y sus archivos WAL van en `CENCOmpliance/data/`. Esa carpeta se excluye en el `.gitignore`. ~~Los datos simulados se generan con un script de semilla (`prisma db seed`), que sí se versiona, para recrear la base desde cero.~~ Sin semilla desde el 20-11-2026 (ver "Sin semilla"). El respaldo con `VACUUM INTO` es opcional: si la base se daña, se recrea vacía con las migraciones. Si a futuro se usan datos reales, la base se movería a `%LOCALAPPDATA%\CENCOmpliance\` con respaldo obligatorio. El proyecto no debe quedar en una carpeta sincronizada por OneDrive mientras el servidor escribe en la base (en el PC actual OneDrive no está activo).
 - Volumen (corregido 08-11-2026): cada archivo de la query SCCM trae una fila por producto (producto, marca, cantidad de instalaciones), con un máximo de ~15.000 filas por carga; la suma de instalaciones es ~1.200.000. El historial guarda solo cierres mensuales (última carga de cada mes), al menos 12, es decir ~180.000 filas.
 
 ## Stack definido
@@ -102,6 +103,7 @@ Resumen de lo acordado al definir el stack tecnológico. Documento completo con 
 - **Roles (decidido 20-11-2026):** hay dos roles. Reemplaza a "un solo tipo de usuario, sin roles".
   - **Administrador** (`isAdmin = true`): edita la configuración. **Es también una cuenta protegida**: no se puede editar ni borrar, y no se le puede cambiar la contraseña desde la plataforma.
   - **Usuario básico** (`isAdmin = false`): solo puede leer la configuración.
+  - **Mantenedores (decidido 20-11-2026):** los dos roles pueden crear, editar y eliminar productos, marcas y especialistas. La restricción de solo lectura del Usuario básico aplica únicamente a Configuración. Por eso las rutas de los mantenedores no usan `requireAdmin()`: les basta la sesión.
 
   Se mantiene el campo booleano `isAdmin`, sin enum ni tabla de roles (YAGNI con dos roles), así que no hizo falta una migración nueva. El administrador crea **solo usuarios básicos**: ningún formulario crea administradores. Hoy la única administradora es la alumna.
 - **Configuración → Usuarios (decidido 20-11-2026):** diseño en `../Diseño/specs/spec-configuracion.md`.
@@ -123,6 +125,20 @@ Resumen de lo acordado al definir el stack tecnológico. Documento completo con 
     - componentes comunes nuevos: `ConfirmDialog` (confirmación de eliminar), `AppToast` con `useToast` (aviso "Cambios guardados") y `RoleBadge`.
   - **Limitación aceptada:** si se borra un usuario que tiene la sesión abierta en otro navegador, esa sesión sigue activa hasta que la cierre o venza la cookie, porque la sesión vive en la cookie (ver "Mecanismo del login").
 - **Parámetros configurables (decidido 20-11-2026, para más adelante):** los valores que puedan cambiar (máximos, umbrales, por ejemplo el 90 % de compliance del Dashboard) **no van fijos en el código**. Van en Configuración, guardados en la base, y solo un administrador los edita. Cuando aparezca el primero se crea su modelo (por ejemplo, una tabla `Setting`) y su subsección en Configuración.
+- **Modelo de los mantenedores (decidido 20-11-2026):** diseño en `../Diseño/specs/spec-estructura-mantenedores.md`. Normalizado a 3FN:
+  - `Specialist`: `id`, `name`, `lastName`, `email` (único). ~~`networkUser`~~ se quitó (decisión de la alumna).
+  - `Brand`: `id`, `name` (único), `administration` (enum `Administration`: Administra Licen / Marca Externa), `specialistId` (FK opcional a `Specialist`) y `logo` (opcional).
+  - `Product`: `id`, `name` (único), `brandId` (FK obligatoria a `Brand`), `paymentType` (enum `PaymentType`: Free / Freemium / Pago / Incluido), `authorization` (enum `Authorization`: Autorizado / No autorizado) e `installations`. El tipo de pago y la autorización quedan vacíos mientras el producto está pendiente de clasificación.
+  - **Todas las tablas** llevan `createdAt` y `updatedAt`, igual que `User`.
+  - **No se guarda lo que se puede calcular**, porque se podría contradecir y rompería la 3FN: la administración "Gratuita" (todos los productos de la marca son Free), la cantidad de productos por marca, las marcas de cada especialista y el estado "pendiente de clasificación".
+  - **Listas fijas como enums de Prisma** y no como tablas aparte, porque son valores cortos que no cambian (YAGNI).
+  - **`installations` queda en el producto por ahora.** Al construir la Carga de datos se decide si pasa a calcularse desde la última carga.
+- **Logos de las marcas (decidido 20-11-2026):**
+  - Se suben desde el modal de Marca y se guardan en `app/assets/logos/`, carpeta que **sí se versiona** en git (decisión de la alumna).
+  - En `Brand.logo` se guarda solo el nombre del archivo: `<id de la marca>.<extensión>`.
+  - Se muestran con la ruta `GET /api/catalogs/brands/:id/logo`, que lee el archivo cada vez que se pide. Motivo: Nuxt solo incluye en la compilación los archivos de `assets` que el código importa al compilar, así que un logo subido después no se vería sin volver a compilar.
+  - Se aceptan PNG, JPG y WebP de hasta 500 KB. SVG no, porque puede traer scripts.
+  - Al reemplazar el logo se borra el archivo anterior, y al eliminar la marca se borra su archivo.
 - **Nombres en inglés (decidido 19-11-2026, regla de la alumna):** todo archivo, carpeta, variable, función, tipo y componente del código va en inglés. También las páginas y sus URL, las rutas de la API, los modelos de Prisma y los scripts de npm. Siguen en español los textos de pantalla, los comentarios, las descripciones de las pruebas y los .md. La tabla de equivalencias del dominio (Producto → `Product`, Marca → `Brand`, Mantenedores → `catalogs`…) está en `Reglas de desarrollo.md` §5. Se renombró lo ya hecho:
   - `servidor.env` → `server.env` (luego pasó a `.env`, 19-11-2026);
   - `Iniciar CENCOmpliance.bat` → `Start CENCOmpliance.bat`;
