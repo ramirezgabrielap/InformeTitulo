@@ -1,13 +1,12 @@
-// https://nuxt.com/docs/api/configuration/nuxt-config
 import tailwindcss from '@tailwindcss/vite'
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
-  // Modo SPA: el servidor entrega la app y las pantallas piden los datos a server/api.
   ssr: false,
   devtools: { enabled: true },
   modules: ['shadcn-nuxt'],
   css: ['~/assets/css/main.css'],
+  components: [{ path: '~/components', pathPrefix: false }],
   vite: {
     plugins: [tailwindcss()]
   },
@@ -19,7 +18,6 @@ export default defineNuxtConfig({
     head: {
       title: 'CENCOmpliance',
       htmlAttrs: { lang: 'es' },
-      // Tipografía del mockup desde Google Fonts (sin internet se usa Segoe UI / Consolas).
       link: [
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
