@@ -47,25 +47,38 @@ Resumen de lo acordado al definir el stack tecnológico. Documento completo con 
 - Node 20 → 26 LTS; Prisma 5 → 7; SheetJS → ExcelJS + Papa Parse; Chart.js/Recharts → ECharts.
 - **Tablas STRICT descartadas (decidido 19-11-2026):** Prisma no genera tablas STRICT en SQLite, y además usa tipos (DATETIME, DECIMAL) que STRICT no acepta. Para usarlas habría que editar a mano cada migración. Los tipos ya se validan con Prisma al escribir y con Zod al cargar cada fila. Se mantienen el modo WAL y `foreign_keys ON`.
 - **PM2 descartado (decidido 19-11-2026):** el servidor se levanta a mano solo cuando se trabaja con la plataforma. No arranca al prender el PC ni corre 24/7. Se inicia con `npm start` desde un acceso directo `.bat` que también abre el navegador en `http://127.0.0.1:<puerto>`. Motivos: con una sola usuaria frente al PC, si el servidor se cae se nota y se vuelve a abrir, y además `pm2 startup` no funciona en Windows sin herramientas extra.
-- **Puerto y arranque (decidido 19-11-2026):** la app usa el puerto **3000** (`http://127.0.0.1:3000`). `npm start` compila (`nuxt build`) y luego levanta el servidor con `node --env-file=servidor.env .output/server/index.mjs`. Compilar en cada inicio tarda unos segundos, pero asegura que siempre corre el código actual (Rúbrica C3: `main` siempre levanta con `npm start`). El host y el puerto están en `servidor.env` (`NITRO_HOST=127.0.0.1`, `NITRO_PORT=3000`), que sí se versiona porque no tiene secretos. `npm run dev` usa el mismo host y puerto. El acceso directo es `Iniciar CENCOmpliance.bat`: abre el navegador apenas el servidor responde.
+- **Puerto y arranque (decidido 19-11-2026):** la app usa el puerto **3000** (`http://127.0.0.1:3000`). `npm start` compila (`nuxt build`) y luego levanta el servidor con `node --env-file=server.env .output/server/index.mjs`. Compilar en cada inicio tarda unos segundos, pero asegura que siempre corre el código actual (Rúbrica C3: `main` siempre levanta con `npm start`). El host y el puerto están en `server.env` (`NITRO_HOST=127.0.0.1`, `NITRO_PORT=3000`), que sí se versiona porque no tiene secretos. `npm run dev` usa el mismo host y puerto. El acceso directo es `Start CENCOmpliance.bat`: abre el navegador apenas el servidor responde.
 - **Versión inicial (19-11-2026):** Nuxt 4.6.4, Vue 3.5.45 y vue-router 5.5.1, creados con la plantilla `minimal` de `nuxi init`. `@pinia/nuxt` se instala cuando una pantalla necesite estado compartido (YAGNI).
 - **Estilos (decidido 19-11-2026):** Tailwind 4.3.5 (plugin `@tailwindcss/vite`), shadcn-vue 2.9 (módulo `shadcn-nuxt`, componentes en `app/components/ui`) y Lucide con el paquete **`@lucide/vue`**, porque `lucide-vue-next` quedó deprecado. shadcn-vue usa el paquete `cn` (de los mismos autores de shadcn) en vez de `clsx` + `tailwind-merge`. Los colores y medidas de `Diseño/css/tokens.css` están en `app/assets/css/main.css` como clases de Tailwind (`bg-surface`, `border-line`, `text-text-2`, `text-blue`...) y las variables de shadcn-vue apuntan a ellos (primary = azul). **Sin modo oscuro**, porque el mockup no lo tiene. Los componentes de shadcn se ajustan a las medidas del mockup al agregarlos (por ejemplo, el botón: 28 px de alto, radio 6, letra 12,5 px).
 - **Tipografía desde Google Fonts (decidido 19-11-2026):** Inter y JetBrains Mono se cargan desde Google Fonts, igual que el mockup. Sin internet, la app usa Segoe UI y Consolas.
 - **Base de datos (decidido 19-11-2026):**
   - **Versiones:** Prisma 7.10.1 (`prisma`, `@prisma/client` y `@prisma/adapter-better-sqlite3`). npm ya ofrece Prisma 8 como versión candidata (8.0.0-rc), pero se mantiene Prisma 7, como dice el stack.
   - **better-sqlite3:** no se instala aparte. Se usa la copia que trae el adaptador (12.11.1, SQLite 3.53.2), que también funciona con Node 26. Así queda una sola copia.
-  - **Archivo:** `data/cencompliance.db`. La ruta está en `server/utils/urlBaseDatos.ts` y la usan `prisma.config.ts` y el servidor.
-  - **Cliente:** el cliente generado va en `server/generated/prisma`. No se versiona: se crea con `npm install` (postinstall) o con `npm run db:generar`.
-  - **Pragmas:** `crearClientePrisma()` (`server/utils/baseDatos.ts`) crea la carpeta `data/` si falta y activa el modo WAL y `foreign_keys ON`. Está probado en desarrollo y en el build de producción.
-  - **Scripts:** `db:generar`, `db:migrar` (`prisma migrate dev`) y `db:semilla` (`prisma db seed`, con `tsx prisma/seed.ts`).
+  - **Archivo:** `data/cencompliance.db`. La ruta está en `server/utils/databaseUrl.ts` y la usan `prisma.config.ts` y el servidor.
+  - **Cliente:** el cliente generado va en `server/generated/prisma`. No se versiona: se crea con `npm install` (postinstall) o con `npm run db:generate`.
+  - **Pragmas:** `createPrismaClient()` (`server/utils/database.ts`) crea la carpeta `data/` si falta y activa el modo WAL y `foreign_keys ON`. Está probado en desarrollo y en el build de producción.
+  - **Scripts:** `db:generate`, `db:migrate` (`prisma migrate dev`) y `db:seed` (`prisma db seed`, con `tsx prisma/seed.ts`).
   - **Sin migraciones todavía:** la primera se crea con el primer modelo (YAGNI).
 - **Pruebas (decidido 19-11-2026):**
   - **Versión:** Vitest 4.1.12, con `@vitest/coverage-v8` para la cobertura.
   - **Configuración** (`vitest.config.ts`): las pruebas están en `tests/**/*.test.ts` y corren en entorno Node. La cobertura solo mide `server/services/`, con un umbral de 60 % de líneas (Rúbrica C5).
-  - **Comandos:** `npm test` y `npm run test:cobertura`.
-  - **Base en memoria:** las pruebas del servidor usan `crearClientePrisma(':memory:')`.
+  - **Comandos:** `npm test` y `npm run test:coverage`.
+  - **Base en memoria:** las pruebas del servidor usan `createPrismaClient(':memory:')`.
   - **Pendiente para más adelante:** `@nuxt/test-utils` y Vue Test Utils se instalan cuando haya un composable o un componente con lógica propia que probar (YAGNI).
   - **Casos de prueba:** la tabla está en `tests/Casos de prueba.md`.
+- **Layout y páginas (decidido 19-11-2026):**
+  - **Layout:** `app/layouts/default.vue` reproduce la estructura del mockup: menú gris fijo de 240 px y el contenido en una hoja blanca con radio 10 y ancho mínimo de 1280 px.
+  - **Componentes comunes** (`app/components/common/`): el menú (`SideMenu.vue`), cada opción del menú (`SideMenuItem.vue`) y el encabezado de página con título y espacio para acciones (`PageHeader.vue`).
+  - **Opción activa:** se marca con `aria-current="page"`, que pone NuxtLink.
+  - **Íconos:** son equivalentes de Lucide a los SVG del mockup.
+  - **Nombres de componentes:** se usan por su nombre, sin la carpeta como prefijo (`components: [{ path: '~/components', pathPrefix: false }]`). Así se escribe `<SideMenu />` y no `<CommonSideMenu />`.
+  - **Páginas:** hay una página por opción del menú (10), por ahora solo con el encabezado. Sus URL están en inglés: `/reports/products`, `/catalogs/brands`, `/tools/data-upload`, etc. Las páginas `login` y `users` se crean cuando se diseñen (YAGNI).
+  - **Menú sin buscador:** "Buscar… Ctrl K" se eliminó (19-11-2026, decisión de la alumna). El bloque de usuario se programa junto con el login.
+- **Nombres en inglés (decidido 19-11-2026, regla de la alumna):** todo archivo, carpeta, variable, función, tipo y componente del código va en inglés. También las páginas y sus URL, las rutas de la API, los modelos de Prisma y los scripts de npm. Siguen en español los textos de pantalla, los comentarios, las descripciones de las pruebas y los .md. La tabla de equivalencias del dominio (Producto → `Product`, Marca → `Brand`, Mantenedores → `catalogs`…) está en `Reglas de desarrollo.md` §5. Se renombró lo ya hecho:
+  - `servidor.env` → `server.env`;
+  - `Iniciar CENCOmpliance.bat` → `Start CENCOmpliance.bat`;
+  - `baseDatos.ts` / `urlBaseDatos.ts` → `database.ts` / `databaseUrl.ts`;
+  - los scripts `db:generar`, `db:migrar`, `db:semilla` y `test:cobertura` → `db:generate`, `db:migrate`, `db:seed` y `test:coverage`.
 - **Scripts de instalación autorizados (19-11-2026):** npm 11 pide autorizar los paquetes que ejecutan scripts al instalarse. Quedaron autorizados en `allowScripts` de `package.json`: better-sqlite3, prisma, @prisma/engines y esbuild. Están fijados por versión, así que al actualizarlos hay que volver a autorizarlos (`npm install-scripts approve <paquete>`).
 - Docker descartado: Docker Desktop requiere suscripción pagada en empresas de más de 250 empleados (argumento coherente con un área de licenciamiento).
 - ~~Exportación solo en XLSX (decidido 08-11-2026): el PDF ya no es necesario, por lo que PDFKit sale del stack.~~ Reemplazada el 19-11-2026.

@@ -1,12 +1,9 @@
-// Semilla de la base: carga datos SIMULADOS para desarrollo y pruebas.
 // Nunca usar datos reales de Cencosud.
-// Se ejecuta con: npm run db:semilla
-import { crearClientePrisma } from '../server/utils/baseDatos'
+import { createPrismaClient } from '../server/utils/database'
 
 async function main() {
-  const prisma = await crearClientePrisma()
+  const prisma = await createPrismaClient()
   try {
-    // Aquí se agregarán los datos simulados (marcas, productos, especialistas, cargas...).
     console.log('Semilla: todavía no hay datos simulados que cargar.')
   } finally {
     await prisma.$disconnect()

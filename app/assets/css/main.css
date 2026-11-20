@@ -2,17 +2,10 @@
 @import "tw-animate-css";
 @import "shadcn-vue/tailwind.css";
 
-/* El mockup no tiene modo oscuro: dark: solo se activaría con la clase .dark, que no se usa.
-   Sin esta línea, Tailwind lo activaría con el tema oscuro de Windows. */
+/* Sin esto, Tailwind activaría dark: con el tema oscuro de Windows, y el mockup no tiene modo oscuro. */
 @custom-variant dark (&:is(.dark *));
 
-/*
-  Tokens de diseño del mockup (Diseño/css/tokens.css).
-  Se usan con las clases de Tailwind: bg-surface, border-line, text-text-2, text-blue, etc.
-  Las variables de shadcn-vue (primary, border, muted...) apuntan a estos mismos colores.
-*/
 :root {
-  /* Colores del mockup */
   --bg: #F7F7F8;
   --surface: #FFFFFF;
   --line: #E8E8EB;
@@ -20,17 +13,15 @@
   --text: #18181B;
   --text-2: #52525B;
   --text-3: #8E8E96;
-  --blue: #1376B8;          /* solo lo activo e interactivo */
+  --blue: #1376B8;
   --blue-hover: #0F66A0;
   --blue-soft: rgba(19, 118, 184, .08);
-  --orange: #F76F15;        /* solo acentos y alertas */
-  --danger: #B4441A;        /* texto de alerta */
+  --orange: #F76F15;
+  --danger: #B4441A;
 
-  /* Medidas */
   --sidebar-width: 240px;
   --radius: 10px;
 
-  /* Variables de shadcn-vue */
   --background: var(--surface);
   --foreground: var(--text);
   --card: var(--surface);
@@ -55,7 +46,6 @@
   --font-sans: "Inter", "Segoe UI", -apple-system, Arial, sans-serif;
   --font-mono: "JetBrains Mono", Consolas, monospace;
 
-  /* Colores del mockup */
   --color-app: var(--bg);
   --color-surface: var(--surface);
   --color-line: var(--line);
@@ -69,7 +59,6 @@
   --color-orange: var(--orange);
   --color-danger: var(--danger);
 
-  /* Colores de shadcn-vue */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -89,7 +78,6 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  /* Radios: lg = 10 px (hoja de contenido), md = 8 px, sm = 6 px (controles) */
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);

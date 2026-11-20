@@ -1,5 +1,5 @@
 import { defineConfig } from 'prisma/config'
-import { URL_BASE_DATOS } from './server/utils/urlBaseDatos'
+import { DATABASE_URL } from './server/utils/databaseUrl'
 
 export default defineConfig({
   schema: 'prisma/schema.prisma',
@@ -8,6 +8,6 @@ export default defineConfig({
     seed: 'tsx prisma/seed.ts'
   },
   datasource: {
-    url: URL_BASE_DATOS
+    url: DATABASE_URL
   }
 })

@@ -15,7 +15,7 @@ Se aplican los dos principios que se miden en la universidad, y se documentan en
 - Los demás principios (O, L, D) no se fuerzan. Solo se usan si salen naturalmente.
 
 ## 3. Estructura de carpetas
-**Cada sección tiene su propia carpeta** en las pantallas, los componentes, la API y los servicios. Las secciones son las del menú del diseño: `dashboard`, `reportes`, `mantenedores`, `herramientas` (carga de datos), más `login` y `usuarios`.
+**Cada sección tiene su propia carpeta** en las pantallas, los componentes, la API y los servicios. Las secciones son las del menú del diseño: `dashboard`, `reports` (Reportes), `catalogs` (Mantenedores), `tools` (Herramientas), más `login` y `users` (Usuarios). Los nombres van en inglés (ver §5).
 
 ```
 CENCOmpliance/
@@ -23,22 +23,23 @@ CENCOmpliance/
 │   ├── pages/
 │   │   ├── index.vue            ← Dashboard
 │   │   ├── login.vue
-│   │   ├── reportes/            ← productos.vue, marcas.vue, especialistas.vue, gestion.vue, comite.vue
-│   │   ├── mantenedores/        ← productos.vue, marcas.vue, especialistas.vue
-│   │   ├── herramientas/        ← carga-datos.vue
-│   │   └── usuarios/
+│   │   ├── reports/             ← products.vue, brands.vue, specialists.vue, management.vue, committee.vue
+│   │   ├── catalogs/            ← products.vue, brands.vue, specialists.vue
+│   │   ├── tools/               ← data-upload.vue
+│   │   └── users/
 │   ├── components/
-│   │   ├── comunes/             ← piezas reutilizables: tablas, botones, modales, filtros, indicadores
+│   │   ├── common/              ← piezas reutilizables: tablas, botones, modales, filtros, indicadores
+│   │   ├── ui/                  ← componentes de shadcn-vue (ajustados al mockup)
 │   │   ├── dashboard/
-│   │   ├── reportes/
-│   │   ├── mantenedores/
-│   │   └── herramientas/
+│   │   ├── reports/
+│   │   ├── catalogs/
+│   │   └── tools/
 │   ├── composables/             ← lógica de pantalla reutilizable (useXxx.ts)
 │   ├── layouts/                 ← menú y estructura general
 │   └── assets/css/
 ├── server/                      ← API (Nitro), en capas
-│   ├── api/<seccion>/           ← 1. rutas: reciben la petición y responden
-│   ├── services/<seccion>/      ← 2. lógica de negocio (cruce, indicadores, cierres)
+│   ├── api/<section>/           ← 1. rutas: reciben la petición y responden
+│   ├── services/<section>/      ← 2. lógica de negocio (cruce, indicadores, cierres)
 │   ├── repositories/            ← 3. acceso a datos con Prisma (uno por entidad)
 │   └── utils/                   ← funciones comunes del servidor
 ├── shared/schemas/              ← esquemas Zod usados por pantallas y servidor
@@ -52,15 +53,41 @@ CENCOmpliance/
 
 ## 4. Componentes
 - **Todo elemento de pantalla se crea como componente** para poder reutilizarlo. Las páginas (`pages/`) solo arman componentes, no tienen HTML largo.
-- Si un componente sirve en más de una sección, va en `components/comunes/`. Si es propio de una sección, va en la carpeta de esa sección.
+- Si un componente sirve en más de una sección, va en `components/common/`. Si es propio de una sección, va en la carpeta de esa sección.
 - Un componente recibe datos por `props` y avisa cambios con `emits`. No lee la API por su cuenta, salvo que sea el componente principal de la página.
 
 ## 5. Nombres **[Rúbrica C4: nomenclatura consistente]**
-- Nombres del dominio en español, iguales al informe y al diseño: `Producto`, `Marca`, `Especialista`, `Carga`, `CierreMensual`, `Indicador`.
-- Componentes en PascalCase: `TablaProductos.vue`, `FiltroMarca.vue`.
-- Composables con prefijo `use`: `useFiltros.ts`.
-- Servicios y repositorios por entidad: `productoService.ts`, `productoRepository.ts`.
-- Páginas y rutas de la API en minúsculas con guion: `carga-datos.vue`, `server/api/reportes/comite.get.ts`.
+- **Todo el código se nombra en inglés (decidido 19-11-2026):** archivos, carpetas, variables, funciones, tipos, componentes, páginas (y por lo tanto las URL), rutas de la API, modelos de Prisma y scripts de npm. ~~Nombres del dominio en español.~~
+- **Siguen en español:** los textos que se ven en pantalla, los comentarios (los pocos que haya, ver §5.1), las descripciones de las pruebas y la documentación (.md).
+- Los nombres del dominio siguen siempre esta tabla, para que el código calce con el informe y el diseño:
+
+| Informe / diseño | Código |
+| --- | --- |
+| Producto | `Product` |
+| Marca | `Brand` |
+| Especialista | `Specialist` |
+| Carga (de datos SCCM) | `DataUpload` |
+| Cierre mensual | `MonthlyClose` |
+| Indicador | `Indicator` |
+| Tipo de pago (Pago, Free, Freemium, Incluido) | `PaymentType` |
+| Autorización (Autorizado / No autorizado) | `Authorization` |
+| Administración (Administra Licen, Marca Externa, Gratuita) | `Administration` |
+| Usuario | `User` |
+| Bitácora | `AuditLog` |
+| Reportes / Mantenedores / Herramientas | `reports` / `catalogs` / `tools` |
+| Reporte Gestión / Comité | `management` / `committee` |
+| Carga de datos (vista) | `data-upload` |
+
+- Componentes en PascalCase: `ProductTable.vue`, `BrandFilter.vue`.
+- Composables con prefijo `use`: `useFilters.ts`.
+- Servicios y repositorios por entidad: `productService.ts`, `productRepository.ts`.
+- Páginas y rutas de la API en minúsculas con guion: `data-upload.vue`, `server/api/reports/committee.get.ts`.
+
+### 5.1 Comentarios (decidido 19-11-2026)
+- **Nunca se agregan comentarios en el código, salvo que sean estrictamente necesarios o complementen el código. El código debe hablar por sí solo.**
+- Si hace falta un comentario para entender qué hace algo, primero se mejora el nombre o se separa en una función con un nombre claro.
+- **Se permite** un comentario corto cuando explica un *porqué* que el código no puede decir. Por ejemplo, una restricción de un requisito (RNF-05: solo 127.0.0.1) o un comportamiento no evidente de una librería.
+- **No se permiten** comentarios que repiten lo que dice el código, separadores de secciones, JSDoc obvios ni referencias al mockup o a la rúbrica. Eso va en los .md.
 
 ## 6. Base de datos **[Rúbrica C2]**
 - El modelo (`prisma/schema.prisma`) queda normalizado hasta **3FN**, con claves primarias y foráneas explícitas.

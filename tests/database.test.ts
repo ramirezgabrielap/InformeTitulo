@@ -1,9 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import type { PrismaClient } from '../server/generated/prisma/client'
-import { crearClientePrisma } from '../server/utils/baseDatos'
+import { createPrismaClient } from '../server/utils/database'
 
-// Comprueba la base que usarán las demás pruebas del servidor (SQLite en memoria).
-describe('crearClientePrisma', () => {
+describe('createPrismaClient', () => {
   let prisma: PrismaClient
 
   afterEach(async () => {
@@ -11,10 +10,10 @@ describe('crearClientePrisma', () => {
   })
 
   it('CP-01: con una base en memoria, al crear el cliente, las claves foráneas quedan activas', async () => {
-    prisma = await crearClientePrisma(':memory:')
+    prisma = await createPrismaClient(':memory:')
 
-    const [fila] = await prisma.$queryRawUnsafe<{ foreign_keys: bigint }[]>('PRAGMA foreign_keys')
+    const [row] = await prisma.$queryRawUnsafe<{ foreign_keys: bigint }[]>('PRAGMA foreign_keys')
 
-    expect(Number(fila!.foreign_keys)).toBe(1)
+    expect(Number(row!.foreign_keys)).toBe(1)
   })
 })
