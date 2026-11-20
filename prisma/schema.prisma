@@ -1,0 +1,12 @@
+// Modelo de datos de CENCOmpliance (normalizado hasta 3FN, ver Reglas de desarrollo §6).
+// Los modelos se agregan a medida que los pide cada funcionalidad.
+// La ubicación de la base está en prisma.config.ts.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../server/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}

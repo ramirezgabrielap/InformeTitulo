@@ -6,10 +6,15 @@
     "dev": "nuxt dev --host 127.0.0.1 --port 3000",
     "build": "nuxt build",
     "start": "nuxt build && node --env-file=servidor.env .output/server/index.mjs",
-    "postinstall": "nuxt prepare"
+    "postinstall": "nuxt prepare && prisma generate",
+    "db:generar": "prisma generate",
+    "db:migrar": "prisma migrate dev",
+    "db:semilla": "prisma db seed"
   },
   "dependencies": {
     "@lucide/vue": "^1.76.0",
+    "@prisma/adapter-better-sqlite3": "^7.10.1",
+    "@prisma/client": "^7.10.1",
     "@tailwindcss/vite": "^4.3.5",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
@@ -22,6 +27,14 @@
     "vue-router": "^5.4.0"
   },
   "devDependencies": {
-    "shadcn-nuxt": "^2.9.0"
+    "prisma": "^7.10.1",
+    "shadcn-nuxt": "^2.9.0",
+    "tsx": "^4.23.15"
+  },
+  "allowScripts": {
+    "better-sqlite3@12.11.1": true,
+    "prisma@7.10.1": true,
+    "@prisma/engines@7.10.1": true,
+    "esbuild@0.28.2": true
   }
 }
