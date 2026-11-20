@@ -110,7 +110,7 @@ Resumen de lo acordado al definir el stack tecnológico. Documento completo con 
   - **API** (`server/api/settings/users/`):
     - `GET` lista los usuarios (cualquier sesión);
     - `POST` crea, `PUT /:id` edita y `DELETE /:id` borra. Estas tres exigen administrador, con `requireAdmin()`.
-  - **Servicio** (`server/services/users/userService.ts`): aplica las reglas. Un administrador no se edita ni se borra, y el correo no se repite. Lanza `UserError` con un motivo (`notFound`, `protected`, `emailInUse`), y `toUserHttpError()` lo traduce a 404, 403 o 409.
+  - **Servicio** (`server/services/users/userService.ts`): aplica las reglas. Un administrador no se edita ni se borra, y el correo no se repite. ~~Lanza `UserError` con un motivo (`notFound`, `protected`, `emailInUse`), y `toUserHttpError()` lo traduce a 404, 403 o 409.~~ Desde el 20-11-2026 lanza `ServiceError` (ver "Errores de los servicios").
   - **Esquemas compartidos** (`shared/schemas/userSchema.ts`):
     - la contraseña tiene mínimo 8 caracteres, con al menos una letra y un número;
     - siempre se escribe dos veces, y la confirmación debe coincidir;
@@ -132,7 +132,19 @@ Resumen de lo acordado al definir el stack tecnológico. Documento completo con 
   - **Todas las tablas** llevan `createdAt` y `updatedAt`, igual que `User`.
   - **No se guarda lo que se puede calcular**, porque se podría contradecir y rompería la 3FN: la administración "Gratuita" (todos los productos de la marca son Free), la cantidad de productos por marca, las marcas de cada especialista y el estado "pendiente de clasificación".
   - **Listas fijas como enums de Prisma** y no como tablas aparte, porque son valores cortos que no cambian (YAGNI).
+  - **Eliminar un especialista (20-11-2026, decisión de la alumna):** sus marcas quedan sin especialista, aunque sean de Administra Licen. Lo hace la base con `ON DELETE SET NULL`. Esas marcas se ven en la alerta "Marcas sin especialista" del Dashboard.
+  - **Eliminar una marca con productos:** la base lo impide (`ON DELETE RESTRICT`). La regla se revisa al construir el mantenedor Marcas.
   - **`installations` queda en el producto por ahora.** Al construir la Carga de datos se decide si pasa a calcularse desde la última carga.
+- **Errores de los servicios (decidido 20-11-2026):** todos los servicios lanzan `ServiceError` (`server/services/serviceError.ts`) con un motivo, y `toHttpError()` (`server/utils/toHttpError.ts`) lo traduce: `notFound` → 404, `protected` → 403, `emailInUse` → 409 y `brandNotAssignable` → 400. Reemplaza a `UserError` y `toUserHttpError()`, para no repetir una clase y un traductor por cada entidad (Rúbrica C4, sin duplicación). Por la misma razón se extrajeron `compareSpanish()` (`server/services/compareSpanish.ts`, el orden en español que usan todos los listados) y los campos de persona (`shared/schemas/personFields.ts`: nombre con `formatPersonName` y correo), que comparten usuarios y especialistas.
+- **Especialistas: servidor (decidido 20-11-2026):**
+  - **API** (`server/api/catalogs/specialists/`): `GET` lista, `GET indicators` entrega los 4 indicadores, `POST` crea, `PUT /:id` edita y `DELETE /:id` elimina. Todas piden solo la sesión (ver "Roles").
+  - **Esquema** (`shared/schemas/specialistSchema.ts`): nombre y apellido con `formatPersonName`, correo y `brandIds`, la lista de marcas a cargo.
+  - **Servicio** (`server/services/specialists/specialistService.ts`):
+    - el correo no se repite entre especialistas;
+    - solo se asignan marcas que existen y no son gratuitas;
+    - al guardar, la lista de marcas reemplaza a la anterior: las que se quitan quedan sin especialista y las que eran de otro especialista pasan a este;
+    - la lista se ordena en español por nombre y apellido.
+  - **Marcas no gratuitas:** la regla vive en un solo lugar, `brandRepository.ts`. Una marca es no gratuita si no tiene productos, o si tiene alguno que no sea Free, incluidos los pendientes de clasificación. `GET /api/catalogs/brands/assignable` entrega esas marcas para el selector del modal.
 - **Logos de las marcas (decidido 20-11-2026):**
   - Se suben desde el modal de Marca y se guardan en `app/assets/logos/`, carpeta que **sí se versiona** en git (decisión de la alumna).
   - En `Brand.logo` se guarda solo el nombre del archivo: `<id de la marca>.<extensión>`.

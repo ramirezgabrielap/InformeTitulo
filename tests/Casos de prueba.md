@@ -32,3 +32,19 @@ Ejecutar: `npm test`. Cobertura de `server/services/` (meta: 60 %): `npm run tes
 | CP-24 | `formatPersonName.test.ts` | `maría DE LA fuente y del río` y `de la cruz` | `formatPersonName` | `María de la Fuente y del Río` y `De la Cruz` |
 | CP-25 | `formatPersonName.test.ts` | Usuario nuevo con nombre `juan dinamarca` | Validar con `createUserSchema` | Nombre guardado `Juan Dinamarca` |
 | CP-26 | `userService.test.ts` | Usuarios `Zoe Paz`, `Álvaro Soto`, `beatriz Ruiz`, `Admin`, `Básica` | `getUsers` | Orden alfabético en español: Admin, Álvaro Soto, Básica, beatriz Ruiz, Zoe Paz |
+| CP-27 | `specialistService.test.ts` | Especialistas `Zoe Paz` (con la marca Nubetec), `Álvaro Soto`, `Ana Rojas` | `getSpecialists` | Orden en español por nombre y apellido: Álvaro, Ana, Zoe; Zoe trae la marca Nubetec |
+| CP-28 | `specialistService.test.ts` | Datos válidos; una marca con productos Pago y Free y otra sin productos | `createSpecialist` | Lo crea con las dos marcas a cargo |
+| CP-29 | `specialistService.test.ts` | Correo de un especialista que ya existe | `createSpecialist` | Error `emailInUse`; no lo crea |
+| CP-30 | `specialistService.test.ts` | Marca con todos sus productos Free (gratuita) | `createSpecialist` | Error `brandNotAssignable`; no lo crea |
+| CP-31 | `specialistService.test.ts` | Id de marca que no existe | `createSpecialist` | Error `brandNotAssignable` |
+| CP-32 | `specialistService.test.ts` | Especialista con Nubetec y Datamar; nueva lista Nubetec y Cloudia; apellido nuevo | `updateSpecialist` | Guarda el apellido, queda a cargo de Cloudia y Nubetec, y Datamar queda sin especialista |
+| CP-33 | `specialistService.test.ts` | Marca a cargo de otro especialista | `updateSpecialist` | La marca pasa al especialista editado |
+| CP-34 | `specialistService.test.ts` | Su mismo correo / el correo de otro especialista | `updateSpecialist` | Guarda / error `emailInUse` |
+| CP-35 | `specialistService.test.ts` | Id que no existe | `updateSpecialist` | Error `notFound` |
+| CP-36 | `specialistService.test.ts` | Especialista a cargo de una marca Administra Licen | `deleteSpecialist` | Lo elimina; la marca sigue siendo Administra Licen, sin especialista |
+| CP-37 | `specialistService.test.ts` | Id que no existe | `deleteSpecialist` | Error `notFound` |
+| CP-38 | `specialistService.test.ts` | 2 especialistas (uno sin marcas); marcas Pago, Incluido, pendiente y Free | `getSpecialistIndicators` | 2 especialistas, 2 marcas asignadas de 3 no gratuitas, promedio 1, 1 sin marcas |
+| CP-39 | `specialistService.test.ts` | Sin especialistas | `getSpecialistIndicators` | Promedio 0 |
+| CP-40 | `specialistService.test.ts` | Marcas: todo Free, Free + Pago, sin productos, Free + pendiente | `getAssignableBrands` | Solo las no gratuitas, en orden: Datamar, Ébano, Nubetec |
+| CP-41 | `specialistSchema.test.ts` | `  maría josé `, `DE LA fuente`, ` Maria.Fuente@Example.COM `, marcas `[3, 3, 5]` | Validar con `specialistSchema` | `María José`, `De la Fuente`, `maria.fuente@example.com`, marcas `[3, 5]` |
+| CP-42 | `specialistSchema.test.ts` | Nombre y apellido vacíos, sin marcas | Validar con `specialistSchema` | "Ingresa el nombre." e "Ingresa el apellido."; sin marcas, lista vacía |
