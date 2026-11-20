@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Pencil } from '@lucide/vue'
 import type { SpecialistRow } from '#shared/types/catalogs'
 
 defineProps<{
@@ -6,6 +7,7 @@ defineProps<{
   emptyMessage: string
 }>()
 
+const emit = defineEmits<{ edit: [specialist: SpecialistRow] }>()
 const isDescending = defineModel<boolean>('isDescending', { required: true })
 
 const VISIBLE_BRANDS = 2
@@ -45,7 +47,17 @@ const VISIBLE_BRANDS = 2
           </template>
           <span v-else class="text-text-3">Sin marcas</span>
         </td>
-        <td class="pr-3" />
+        <td class="pr-3 text-right">
+          <Button
+            variant="ghost"
+            size="icon"
+            class="opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+            :aria-label="`Editar ${specialist.name} ${specialist.lastName}`"
+            @click="emit('edit', specialist)"
+          >
+            <Pencil />
+          </Button>
+        </td>
       </tr>
     </tbody>
   </table>

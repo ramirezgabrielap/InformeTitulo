@@ -4,37 +4,15 @@ import { Plus } from '@lucide/vue'
 import type { CreateUserInput, UpdateUserInput } from '#shared/schemas/userSchema'
 
 const { user: currentUser } = useUserSession()
-const { showToast } = useToast()
 const { data: users, refresh } = useFetch<User[]>('/api/settings/users', { default: () => [] })
+const { isFormOpen, isConfirmOpen, errorMessage, isWorking, openForm: showForm, runAction } = useFormActions(refresh)
 
 const canEdit = computed(() => currentUser.value?.isAdmin === true)
-const isFormOpen = ref(false)
-const isConfirmOpen = ref(false)
 const editingUser = ref<User | null>(null)
-const errorMessage = ref('')
-const isWorking = ref(false)
 
 function openForm(user: User | null) {
   editingUser.value = user
-  errorMessage.value = ''
-  isFormOpen.value = true
-}
-
-async function runAction(action: () => Promise<unknown>, toastText: string) {
-  isWorking.value = true
-  errorMessage.value = ''
-  try {
-    await action()
-    isFormOpen.value = false
-    isConfirmOpen.value = false
-    await refresh()
-    showToast(toastText)
-  } catch (error) {
-    errorMessage.value = getErrorMessage(error)
-    isConfirmOpen.value = false
-  } finally {
-    isWorking.value = false
-  }
+  showForm()
 }
 
 function saveUser(values: CreateUserInput | UpdateUserInput) {
