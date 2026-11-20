@@ -90,3 +90,6 @@ Ejecutar: `npm test`. Cobertura de `server/services/` (meta: 60 %): `npm run tes
 | CP-82 | `brandReportService.test.ts` | `Nubetec` con Pago 300 + 200, Free 1.000 y pendiente 1.000; `Planilla` con Pago 700; `Visor` solo Freemium | `getBrandReport` | Top: `Planilla` 700 y `Nubetec` 500; `Visor` no aparece |
 | CP-83 | `brandReportService.test.ts` | 12 marcas de Pago; `Ápice` empata con `Marca 11` en 110 | `getBrandReport` | 10 marcas, partiendo por `Ápice`, `Marca 11`, `Marca 10`, y terminando en `Marca 03` |
 | CP-84 | `brandReportService.test.ts` | Sin marcas | `getBrandReport` | Todos los totales en 0 y el top vacío |
+| CP-85 | `specialistReportService.test.ts` | Ana con `Nubetec` (Pago 100, Free 500, pendiente 50); Bruno con `Planilla` (Pago 40) y `Visor` (Pago 10, Freemium 70); Carla sin marcas | `getSpecialistReport` | Orden Bruno (2 marcas, 50), Ana (1, 100), Carla (0, 0); 1 sin marcas, 3 marcas y 150 instalaciones en total |
+| CP-86 | `specialistReportService.test.ts` | Óscar, Pablo y Andrea, todos sin marcas | `getSpecialistReport` | Orden Andrea, Óscar, Pablo |
+| CP-87 | `specialistReportService.test.ts` | Sin especialistas | `getSpecialistReport` | Totales en 0 y lista vacía |

@@ -1,0 +1,70 @@
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { PaymentType, PrismaClient } from '../server/generated/prisma/client'
+import { getSpecialistReport } from '../server/services/reports/specialistReportService'
+import { createTestDatabase } from './helpers/createTestDatabase'
+
+let prisma: PrismaClient
+
+vi.mock('../server/utils/database', async (importOriginal) => {
+  const original = await importOriginal<typeof import('../server/utils/database')>()
+  return { ...original, getPrisma: () => Promise.resolve(prisma) }
+})
+
+beforeEach(async () => {
+  await prisma?.$disconnect()
+  prisma = await createTestDatabase()
+})
+
+afterAll(async () => {
+  await prisma.$disconnect()
+})
+
+async function createSpecialistId(name: string, lastName: string) {
+  const specialist = await prisma.specialist.create({
+    data: { name, lastName, email: `${name.toLowerCase()}@example.com` }
+  })
+  return specialist.id
+}
+
+async function createBrandRecord(name: string, specialistId: number, products: [PaymentType | null, number][] = []) {
+  const brand = await prisma.brand.create({ data: { name, administration: 'LICENSING', specialistId } })
+  for (const [index, [paymentType, installations]] of products.entries()) {
+    await prisma.product.create({ data: { name: `${name} ${index + 1}`, brandId: brand.id, paymentType, installations } })
+  }
+}
+
+describe('getSpecialistReport', () => {
+  it('CP-85: suma marcas e instalaciones de Pago por especialista y ordena por más marcas', async () => {
+    const ana = await createSpecialistId('Ana', 'Rojas')
+    const bruno = await createSpecialistId('Bruno', 'Díaz')
+    await createSpecialistId('Carla', 'Soto')
+    await createBrandRecord('Nubetec', ana, [['PAID', 100], ['FREE', 500], [null, 50]])
+    await createBrandRecord('Planilla', bruno, [['PAID', 40]])
+    await createBrandRecord('Visor', bruno, [['PAID', 10], ['FREEMIUM', 70]])
+
+    const report = await getSpecialistReport()
+
+    expect(report.specialists.map(row => [row.name, row.brands, row.paidInstallations])).toEqual([
+      ['Bruno', 2, 50],
+      ['Ana', 1, 100],
+      ['Carla', 0, 0]
+    ])
+    expect(report).toMatchObject({ withoutBrands: 1, totalBrands: 3, totalPaidInstallations: 150 })
+  })
+
+  it('CP-86: con la misma cantidad de marcas, ordena por nombre en español', async () => {
+    await createSpecialistId('Óscar', 'Pérez')
+    await createSpecialistId('Pablo', 'Mena')
+    await createSpecialistId('Andrea', 'Lagos')
+
+    const { specialists } = await getSpecialistReport()
+
+    expect(specialists.map(row => row.name)).toEqual(['Andrea', 'Óscar', 'Pablo'])
+  })
+
+  it('CP-87: sin especialistas, entrega los totales en cero', async () => {
+    const report = await getSpecialistReport()
+
+    expect(report).toEqual({ withoutBrands: 0, totalBrands: 0, totalPaidInstallations: 0, specialists: [] })
+  })
+})
