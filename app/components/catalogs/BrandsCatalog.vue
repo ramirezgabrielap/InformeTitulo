@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Plus } from '@lucide/vue'
 import type { BrandInput } from '#shared/schemas/brandSchema'
-import type { BrandRow, SpecialistRow } from '#shared/types/catalogs'
+import type { BrandRow, LogoChange, SpecialistRow } from '#shared/types/catalogs'
 import type { StatItem } from '../common/StatsStrip.vue'
 
 const ADMINISTRATION_FILTER_OPTIONS = [
@@ -20,6 +20,7 @@ const { isFormOpen, isConfirmOpen, errorMessage, isWorking, openForm: showForm, 
   () => Promise.all([refreshBrands(), refreshIndicators()]))
 
 const editingBrand = ref<BrandRow | null>(null)
+const logoVersion = ref(Date.now())
 
 const search = ref('')
 const administrationFilter = ref('')
@@ -90,12 +91,29 @@ function openForm(brand: BrandRow | null) {
   showForm()
 }
 
-function saveBrand(values: BrandInput) {
+function saveBrand(values: BrandInput, logo: LogoChange) {
   const brand = editingBrand.value
-  const request = brand
-    ? () => $fetch(`/api/catalogs/brands/${brand.id}`, { method: 'PUT', body: values })
-    : () => $fetch('/api/catalogs/brands', { method: 'POST', body: values })
+  const request = async () => {
+    const { id } = brand
+      ? await $fetch(`/api/catalogs/brands/${brand.id}`, { method: 'PUT', body: values })
+      : await $fetch('/api/catalogs/brands', { method: 'POST', body: values })
+    await saveLogo(id, logo)
+  }
   runAction(request, 'Cambios guardados')
+}
+
+async function saveLogo(brandId: number, logo: LogoChange) {
+  const url = `/api/catalogs/brands/${brandId}/logo`
+  if (logo.file) {
+    const body = new FormData()
+    body.append('logo', logo.file)
+    await $fetch(url, { method: 'PUT', body })
+  } else if (logo.isRemoved) {
+    await $fetch(url, { method: 'DELETE' })
+  } else {
+    return
+  }
+  logoVersion.value++
 }
 
 function deleteBrand() {
@@ -126,13 +144,20 @@ function deleteBrand() {
       <FilterSelect v-model="administrationFilter" label="Administración" :options="ADMINISTRATION_FILTER_OPTIONS" />
       <FilterSelect v-model="specialistFilter" label="Especialista" :options="specialistFilterOptions" />
     </ListToolbar>
-    <BrandsTable v-model:is-descending="isDescending" :brands="pageRows" :empty-message="emptyMessage" @edit="openForm" />
+    <BrandsTable
+      v-model:is-descending="isDescending"
+      :brands="pageRows"
+      :empty-message="emptyMessage"
+      :logo-version="logoVersion"
+      @edit="openForm"
+    />
     <TablePagination v-model:page="page" v-model:page-size="pageSize" :total="filteredBrands.length" />
 
     <BrandFormDialog
       v-model:open="isFormOpen"
       :brand="editingBrand"
       :specialists="specialists"
+      :logo-version="logoVersion"
       :error-message="errorMessage"
       :is-saving="isWorking"
       @submit="saveBrand"

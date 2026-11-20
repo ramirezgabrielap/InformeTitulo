@@ -3,7 +3,10 @@ import { ChevronDown } from '@lucide/vue'
 import { DialogDescription } from 'reka-ui'
 import { brandSchema } from '#shared/schemas/brandSchema'
 import type { BrandInput } from '#shared/schemas/brandSchema'
-import type { BrandAdministration, BrandRow, SpecialistRow } from '#shared/types/catalogs'
+import type { BrandAdministration, BrandRow, LogoChange, SpecialistRow } from '#shared/types/catalogs'
+
+const LOGO_TYPES = ['image/png', 'image/jpeg', 'image/webp']
+const MAX_LOGO_BYTES = 500 * 1024
 
 const ADMINISTRATION_OPTIONS = [
   { value: 'LICENSING', label: 'Administra Licen' },
@@ -13,19 +16,29 @@ const ADMINISTRATION_OPTIONS = [
 const props = defineProps<{
   brand: BrandRow | null
   specialists: SpecialistRow[]
+  logoVersion: number
   errorMessage: string
   isSaving: boolean
 }>()
 
 const emit = defineEmits<{
-  submit: [values: BrandInput]
+  submit: [values: BrandInput, logo: LogoChange]
   delete: []
 }>()
 
 const isOpen = defineModel<boolean>('open', { required: true })
 
 const form = reactive({ name: '', administration: 'LICENSING' as BrandAdministration, specialistId: null as number | null })
-const fieldErrors = reactive({ name: '', specialistId: '' })
+const fieldErrors = reactive({ name: '', specialistId: '', logo: '' })
+const logo = reactive<LogoChange>({ file: null, isRemoved: false })
+const logoInput = useTemplateRef('logoInput')
+const filePreviewUrl = ref<string | null>(null)
+
+const logoPreviewUrl = computed(() => {
+  if (filePreviewUrl.value) return filePreviewUrl.value
+  if (logo.isRemoved || !props.brand) return null
+  return getBrandLogoUrl(props.brand, props.logoVersion)
+})
 
 const isFree = computed(() => props.brand?.isFree ?? false)
 const isSpecialistRequired = computed(() => form.administration === 'LICENSING')
@@ -43,8 +56,41 @@ watch(isOpen, (open) => {
     administration: props.brand?.administration ?? 'LICENSING',
     specialistId: props.brand?.specialist?.id ?? null
   })
-  Object.assign(fieldErrors, { name: '', specialistId: '' })
+  Object.assign(fieldErrors, { name: '', specialistId: '', logo: '' })
+  Object.assign(logo, { file: null, isRemoved: false })
+  setFilePreview(null)
 })
+
+onBeforeUnmount(() => setFilePreview(null))
+
+function setFilePreview(file: File | null) {
+  if (filePreviewUrl.value) URL.revokeObjectURL(filePreviewUrl.value)
+  filePreviewUrl.value = file ? URL.createObjectURL(file) : null
+}
+
+function chooseLogo(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (!file) return
+  if (!LOGO_TYPES.includes(file.type)) {
+    fieldErrors.logo = 'El logo debe ser PNG, JPG o WebP.'
+    return
+  }
+  if (file.size > MAX_LOGO_BYTES) {
+    fieldErrors.logo = 'El logo pesa más de 500 KB.'
+    return
+  }
+  fieldErrors.logo = ''
+  Object.assign(logo, { file, isRemoved: false })
+  setFilePreview(file)
+}
+
+function removeLogo() {
+  fieldErrors.logo = ''
+  Object.assign(logo, { file: null, isRemoved: Boolean(props.brand?.logo) })
+  setFilePreview(null)
+}
 
 function submit() {
   const result = brandSchema.safeParse({ ...form, specialistId: isFree.value ? null : form.specialistId })
@@ -52,7 +98,7 @@ function submit() {
   fieldErrors.specialistId = !isFree.value && isSpecialistRequired.value && form.specialistId === null
     ? 'Elige un especialista.'
     : ''
-  if (result.success && !fieldErrors.specialistId) emit('submit', result.data)
+  if (result.success && !fieldErrors.specialistId) emit('submit', result.data, { ...logo })
 }
 </script>
 
@@ -74,6 +120,32 @@ function submit() {
           <AlertMessage v-if="errorMessage" variant="error" class="mb-4">
             {{ errorMessage }}
           </AlertMessage>
+
+          <FormField label="Logo" input-id="brand-logo" :error="fieldErrors.logo">
+            <div class="flex items-center gap-3">
+              <BrandLogo :name="form.name" :src="logoPreviewUrl" size="large" />
+              <input
+                id="brand-logo"
+                ref="logoInput"
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                class="sr-only"
+                @change="chooseLogo"
+              >
+              <Button type="button" variant="outline" @click="logoInput?.click()">
+                {{ logoPreviewUrl ? 'Cambiar logo' : 'Subir logo' }}
+              </Button>
+              <button
+                v-if="logoPreviewUrl"
+                type="button"
+                class="text-[12.5px] font-medium text-text-3 hover:text-text hover:underline"
+                @click="removeLogo"
+              >
+                Quitar
+              </button>
+            </div>
+            <p v-if="!fieldErrors.logo" class="mt-[5px] text-[11.5px] text-text-3">PNG, JPG o WebP de hasta 500 KB.</p>
+          </FormField>
 
           <FormField label="Nombre" input-id="brand-name" :error="fieldErrors.name" required>
             <Input id="brand-name" v-model="form.name" placeholder="Ej: Microsoft" :aria-invalid="!!fieldErrors.name" />

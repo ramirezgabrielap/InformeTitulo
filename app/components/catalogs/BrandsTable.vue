@@ -5,6 +5,7 @@ import type { BrandRow } from '#shared/types/catalogs'
 defineProps<{
   brands: BrandRow[]
   emptyMessage: string
+  logoVersion: number
 }>()
 
 const emit = defineEmits<{ edit: [brand: BrandRow] }>()
@@ -33,12 +34,7 @@ const isDescending = defineModel<boolean>('isDescending', { required: true })
       <tr v-for="brand in brands" :key="brand.id" class="group h-10 border-b border-line-soft hover:bg-[#FAFAFB]">
         <td class="pl-5">
           <span class="flex items-center gap-2.5 font-medium">
-            <span
-              class="grid size-5 shrink-0 place-items-center rounded-[5px] bg-[#F1F1F3] text-[10.5px] font-semibold text-text-3"
-              aria-hidden="true"
-            >
-              {{ brand.name.charAt(0).toUpperCase() }}
-            </span>
+            <BrandLogo :name="brand.name" :src="getBrandLogoUrl(brand, logoVersion)" size="small" />
             {{ brand.name }}
           </span>
         </td>

@@ -22,3 +22,8 @@ export interface BrandRow {
   productCount: number
   isFree: boolean
 }
+
+export interface LogoChange {
+  file: File | null
+  isRemoved: boolean
+}
