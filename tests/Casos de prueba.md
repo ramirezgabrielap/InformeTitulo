@@ -84,3 +84,5 @@ Ejecutar: `npm test`. Cobertura de `server/services/` (meta: 60 %): `npm run tes
 | CP-76 | `productService.test.ts` | Producto pendiente con 75 instalaciones; se clasifica Pago y No autorizado | `updateProduct` | Queda clasificado y conserva las 75 instalaciones |
 | CP-77 | `productService.test.ts` | Producto 999, que no existe | `updateProduct` | Error `notFound` |
 | CP-78 | `productService.test.ts` | Producto existente; luego el mismo id | `deleteProduct` | Lo elimina; la segunda vez, error `notFound` |
+| CP-79 | `productService.test.ts` | Existe `Podman`; se crea `podman` | `createProduct` | Error `nameInUse` |
+| CP-80 | `productService.test.ts` | `AWB Host`, `Access 2003`, `adobe Reader`, `AX88772C` | `getProducts` | Orden `Access 2003`, `adobe Reader`, `AWB Host`, `AX88772C` |

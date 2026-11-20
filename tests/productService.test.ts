@@ -69,6 +69,15 @@ describe('getProducts', () => {
     expect(page.rows.map(row => row.name)).toEqual(['Producto 05', 'Producto 04', 'Producto 03', 'Producto 02', 'Producto 01'])
   })
 
+  it('CP-80: ordena sin distinguir mayúsculas de minúsculas', async () => {
+    const brandId = await createBrandId()
+    for (const name of ['AWB Host', 'Access 2003', 'adobe Reader', 'AX88772C']) await createProductRecord(name, brandId)
+
+    const page = await getProducts(query())
+
+    expect(page.rows.map(row => row.name)).toEqual(['Access 2003', 'adobe Reader', 'AWB Host', 'AX88772C'])
+  })
+
   it('CP-68: busca por nombre del producto o de la marca, sin importar mayúsculas', async () => {
     const nubetec = await createBrandId('Nubetec')
     const otra = await createBrandId('Otra')
@@ -147,6 +156,14 @@ describe('createProduct', () => {
 
     await expectServiceError(
       createProduct({ name: 'Visor', brandId, paymentType: 'PAID', authorization: 'AUTHORIZED' }), 'nameInUse')
+  })
+
+  it('CP-79: nombre que solo cambia en mayúsculas, lo rechaza', async () => {
+    const brandId = await createBrandId()
+    await createProductRecord('Podman', brandId)
+
+    await expectServiceError(
+      createProduct({ name: 'podman', brandId, paymentType: 'FREE', authorization: 'AUTHORIZED' }), 'nameInUse')
   })
 
   it('CP-75: marca que no existe, lo rechaza', async () => {
