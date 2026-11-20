@@ -5,3 +5,11 @@ export interface TopPaidBrand {
   administration: BrandAdministration
   installations: number
 }
+
+export interface SpecialistLoad {
+  name: string
+  lastName: string
+  email: string
+  brands: number
+  paidInstallations: number
+}
