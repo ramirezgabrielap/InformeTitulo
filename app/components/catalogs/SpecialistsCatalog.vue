@@ -13,7 +13,7 @@ const { data: indicators, refresh: refreshIndicators } = useFetch('/api/catalogs
 const { data: specialists, refresh: refreshSpecialists } = useFetch<SpecialistRow[]>('/api/catalogs/specialists', { default: () => [] })
 const { data: brandOptions, refresh: refreshBrandOptions } = useFetch<BrandOption[]>('/api/catalogs/brands/assignable', { default: () => [] })
 
-const { isFormOpen, errorMessage, isWorking, openForm: showForm, runAction } = useFormActions(
+const { isFormOpen, isConfirmOpen, errorMessage, isWorking, openForm: showForm, runAction } = useFormActions(
   () => Promise.all([refreshSpecialists(), refreshIndicators()]))
 
 const editingSpecialist = ref<SpecialistRow | null>(null)
@@ -70,6 +70,12 @@ function saveSpecialist(values: SpecialistInput) {
     : () => $fetch('/api/catalogs/specialists', { method: 'POST', body: values })
   runAction(request, 'Cambios guardados')
 }
+
+function deleteSpecialist() {
+  const specialist = editingSpecialist.value
+  if (!specialist) return
+  runAction(() => $fetch(`/api/catalogs/specialists/${specialist.id}`, { method: 'DELETE' }), 'Especialista eliminado')
+}
 </script>
 
 <template>
@@ -106,6 +112,17 @@ function saveSpecialist(values: SpecialistInput) {
       :error-message="errorMessage"
       :is-saving="isWorking"
       @submit="saveSpecialist"
+      @delete="isConfirmOpen = true"
     />
+
+    <ConfirmDialog
+      v-model:open="isConfirmOpen"
+      title="¿Eliminar el especialista?"
+      confirm-label="Eliminar"
+      :is-working="isWorking"
+      @confirm="deleteSpecialist"
+    >
+      Se eliminará <b class="font-semibold text-text">{{ editingSpecialist?.name }} {{ editingSpecialist?.lastName }}</b>. Esta acción no se puede deshacer.
+    </ConfirmDialog>
   </div>
 </template>
