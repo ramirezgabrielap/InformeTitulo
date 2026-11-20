@@ -1,3 +1,3 @@
 <template>
-  <PageHeader title="Productos" />
+  <ProductsCatalog />
 </template>

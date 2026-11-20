@@ -27,3 +27,15 @@ export interface LogoChange {
   file: File | null
   isRemoved: boolean
 }
+
+export type PaymentType = 'FREE' | 'FREEMIUM' | 'PAID' | 'INCLUDED'
+export type ProductAuthorization = 'AUTHORIZED' | 'UNAUTHORIZED'
+
+export interface ProductRow {
+  id: number
+  name: string
+  paymentType: PaymentType | null
+  authorization: ProductAuthorization | null
+  installations: number
+  brand: BrandOption
+}
