@@ -67,7 +67,7 @@ Resumen de lo acordado al definir el stack tecnológico. Documento completo con 
   - **Pendiente para más adelante:** `@nuxt/test-utils` y Vue Test Utils se instalan cuando haya un composable o un componente con lógica propia que probar (YAGNI).
   - **Casos de prueba:** la tabla está en `tests/Casos de prueba.md`.
 - **Layout y páginas (decidido 19-11-2026):**
-  - **Layout:** `app/layouts/default.vue` reproduce la estructura del mockup: menú gris fijo de 240 px y el contenido en una hoja blanca con radio 10 y ancho mínimo de 1280 px.
+  - **Layout:** `app/layouts/default.vue` reproduce la estructura del mockup: menú gris fijo de 240 px y el contenido en una hoja blanca con radio 10. ~~Ancho mínimo de 1280 px~~: se quitó el 19-11-2026, porque en ventanas más angostas generaba barras de desplazamiento horizontal y vertical. Ahora la hoja se ajusta al ancho de la ventana.
   - **Componentes comunes** (`app/components/common/`): el menú (`SideMenu.vue`), cada opción del menú (`SideMenuItem.vue`) y el encabezado de página con título y espacio para acciones (`PageHeader.vue`).
   - **Opción activa:** se marca con `aria-current="page"`, que pone NuxtLink.
   - **Íconos:** son equivalentes de Lucide a los SVG del mockup.
