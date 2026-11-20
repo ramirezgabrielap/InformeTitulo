@@ -188,6 +188,19 @@ Resumen de lo acordado al definir el stack tecnológico. Documento completo con 
 - ~~Exportación solo en XLSX (decidido 08-11-2026): el PDF ya no es necesario, por lo que PDFKit sale del stack.~~ Reemplazada el 19-11-2026.
 - **Exportación a PDF en todos los reportes (decidido 19-11-2026):** los 5 reportes de la sección Reportes (Productos, Marcas, Especialistas, Gestión y Comité) deben poder exportarse a PDF. El XLSX se mantiene y se exporta desde otra sección. ~~La herramienta para generar el PDF está por definir.~~
 - **Herramienta de PDF: puppeteer-core + Google Chrome (decidido 19-11-2026).** El backend abre el Chrome instalado en el PC en modo headless (`channel: 'chrome'`), carga la vista del reporte y la imprime a PDF. Así el PDF queda igual a la pantalla, con los gráficos ECharts, la paleta y la tipografía. Se usa `puppeteer-core`, que no descarga su propio Chromium (~170 MB). Cada reporte necesita una versión para imprimir (CSS `@media print`) que reutiliza sus componentes. Se descartaron Edge (decisión de la alumna) y pdfmake, porque obliga a armar cada reporte dos veces, en pantalla y en código, y a generar los gráficos aparte.
+- **Librería de gráficos: Apache ECharts 6 con el wrapper `vue-echarts` (confirmado 20-11-2026, decisión de la alumna).** Se eligió después de ver los mismos gráficos (el donut del reporte Marcas y la línea de 12 cierres del reporte Comité) dibujados con ECharts, Chart.js y Unovis. Motivos:
+  - **Licencia:** Apache 2.0, proyecto de la Apache Software Foundation. Se puede usar en una empresa sin pagar. Para un área de Licenciamiento sería incoherente depender de una librería mal licenciada (el mismo argumento con el que se descartó Docker Desktop).
+  - **Trae listo lo que piden los reportes:** donut con realce del segmento al pasar el mouse y texto al centro, línea con ejes y puntos, tooltips y leyendas, sin programarlos a mano (KISS).
+  - **PDF:** puede dibujar en SVG, así el PDF que imprime Chrome con puppeteer queda vectorial e igual a la pantalla.
+  - **Encaja con el stack:** `vue-echarts` lo usa como componente de Vue 3, tiene tipos de TypeScript propios y permite importar solo los gráficos que se usan (`echarts/core`), lo que reduce su peso, que es el mayor de las opciones.
+  - **Alternativas descartadas:**
+    - Chart.js (MIT): más simple, pero dibuja solo en canvas, así que en el PDF el gráfico queda como imagen. Además, el texto del centro del donut y los ejes a medida se programan a mano.
+    - Unovis (Apache 2.0, usado por los gráficos de shadcn-vue): trae menos tipos de gráfico, tiene una comunidad más chica y pide más código para tooltips y estilos.
+    - ApexCharts: desde la versión 5 dejó la licencia MIT, y las empresas con más de USD 2 millones de ingresos pagan una licencia comercial por desarrollador cada año. Cencosud cae en ese caso.
+    - Highcharts: licencia comercial pagada para uso en empresas.
+    - D3: de bajo nivel, cada gráfico se programa desde cero.
+    - Recharts: solo funciona con React.
+  - **Uso (20-11-2026):** ECharts 6.1.0 y vue-echarts 8.3.2. `app/plugins/echarts.client.ts` registra solo los gráficos que se usan (hoy el de torta), el tooltip y el dibujo en SVG, y deja el componente `<VChart>` disponible en toda la app. El estilo oscuro del tooltip, igual al del mockup, está en `app/utils/chartTooltip.ts`.
 
 ## Pendientes técnicos
 - ~~Definir la implementación del login con el sistema de autenticación de NestJS.~~ Resuelto el 19-11-2026: sesión con cookie con nuxt-auth-utils (ver Contexto de uso).
