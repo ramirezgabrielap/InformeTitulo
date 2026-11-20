@@ -1,0 +1,110 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn-vue/tailwind.css";
+
+/* El mockup no tiene modo oscuro: dark: solo se activaría con la clase .dark, que no se usa.
+   Sin esta línea, Tailwind lo activaría con el tema oscuro de Windows. */
+@custom-variant dark (&:is(.dark *));
+
+/*
+  Tokens de diseño del mockup (Diseño/css/tokens.css).
+  Se usan con las clases de Tailwind: bg-surface, border-line, text-text-2, text-blue, etc.
+  Las variables de shadcn-vue (primary, border, muted...) apuntan a estos mismos colores.
+*/
+:root {
+  /* Colores del mockup */
+  --bg: #F7F7F8;
+  --surface: #FFFFFF;
+  --line: #E8E8EB;
+  --line-soft: #F1F1F3;
+  --text: #18181B;
+  --text-2: #52525B;
+  --text-3: #8E8E96;
+  --blue: #1376B8;          /* solo lo activo e interactivo */
+  --blue-hover: #0F66A0;
+  --blue-soft: rgba(19, 118, 184, .08);
+  --orange: #F76F15;        /* solo acentos y alertas */
+  --danger: #B4441A;        /* texto de alerta */
+
+  /* Medidas */
+  --sidebar-width: 240px;
+  --radius: 10px;
+
+  /* Variables de shadcn-vue */
+  --background: var(--surface);
+  --foreground: var(--text);
+  --card: var(--surface);
+  --card-foreground: var(--text);
+  --popover: var(--surface);
+  --popover-foreground: var(--text);
+  --primary: var(--blue);
+  --primary-foreground: #FFFFFF;
+  --secondary: var(--line-soft);
+  --secondary-foreground: var(--text);
+  --muted: var(--line-soft);
+  --muted-foreground: var(--text-3);
+  --accent: var(--line-soft);
+  --accent-foreground: var(--text);
+  --destructive: var(--danger);
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--blue);
+}
+
+@theme inline {
+  --font-sans: "Inter", "Segoe UI", -apple-system, Arial, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, monospace;
+
+  /* Colores del mockup */
+  --color-app: var(--bg);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+  --color-text: var(--text);
+  --color-text-2: var(--text-2);
+  --color-text-3: var(--text-3);
+  --color-blue: var(--blue);
+  --color-blue-hover: var(--blue-hover);
+  --color-blue-soft: var(--blue-soft);
+  --color-orange: var(--orange);
+  --color-danger: var(--danger);
+
+  /* Colores de shadcn-vue */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Radios: lg = 10 px (hoja de contenido), md = 8 px, sm = 6 px (controles) */
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-app text-text font-sans antialiased;
+    font-size: 13px;
+    line-height: 1.45;
+    letter-spacing: -.003em;
+    font-feature-settings: "cv11", "ss01";
+  }
+}
