@@ -201,6 +201,12 @@ Resumen de lo acordado al definir el stack tecnológico. Documento completo con 
     - D3: de bajo nivel, cada gráfico se programa desde cero.
     - Recharts: solo funciona con React.
   - **Uso (20-11-2026):** ECharts 6.1.0 y vue-echarts 8.3.2. `app/plugins/echarts.client.ts` registra solo los gráficos que se usan (hoy el de torta), el tooltip y el dibujo en SVG, y deja el componente `<VChart>` disponible en toda la app. El estilo oscuro del tooltip, igual al del mockup, está en `app/utils/chartTooltip.ts`.
+- **Reporte Marcas (20-11-2026):** diseño en `../Diseño/specs/spec-reportes-marcas-especialistas.md` §2.
+  - **API:** `GET /api/reports/brands` → `getBrandReport()` (`server/services/reports/brandReportService.ts`). Entrega el total de marcas; las de Administra Licen, Marca Externa y Gratuita (las dos primeras sin contar las gratuitas); las no gratuitas sin especialista, y el Top 10 de marcas por instalaciones de productos de Pago.
+  - **Reglas:** reutiliza `listBrands()`, que ya calcula si una marca es gratuita. Las instalaciones de Pago por marca salen de `sumInstallationsByBrand()` (`productRepository.ts`), que agrupa en la base. Los productos pendientes de clasificación no cuentan como Pago. En el Top 10 no entran marcas sin instalaciones de Pago, y un empate se ordena por nombre en español.
+  - **Pantalla:** `BrandsReport` arma la página con `StatsStrip`, `ReportCard` (marco de cada sección), `BrandAdministrationChart` (donut de ECharts con el % de Licenciamiento al centro y la leyenda al lado) y `TopPaidBrandsTable` (con `ProportionBar`, la barra de proporción respecto de la marca #1).
+  - **Piezas comunes ajustadas:** `StatsStrip` ahora acepta un ícono por indicador, cifras más grandes (`is-large`, 28 px, para los reportes), un texto antes de la cifra destacada (`lead`) y tantas columnas como indicadores. `formatPercent` pasó de `ProductsCatalog` a `app/utils/formatNumber.ts` para reutilizarlo.
+  - **Pendiente:** el botón Exportar PDF se agrega después, junto para los 5 reportes.
 
 ## Pendientes técnicos
 - ~~Definir la implementación del login con el sistema de autenticación de NestJS.~~ Resuelto el 19-11-2026: sesión con cookie con nuxt-auth-utils (ver Contexto de uso).

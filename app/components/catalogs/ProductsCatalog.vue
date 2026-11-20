@@ -88,10 +88,6 @@ const emptyMessage = computed(() =>
 
 watch([debouncedSearch, ...filters, isDescending, pageSize], () => (page.value = 1))
 
-function formatPercent(part: number, total: number) {
-  return `${formatNumber(total ? (part / total) * 100 : 0, 1)} %`
-}
-
 function clearFilters() {
   for (const filter of filters) filter.value = ''
 }
