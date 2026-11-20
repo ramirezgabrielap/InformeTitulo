@@ -64,3 +64,10 @@ Ejecutar: `npm test`. Cobertura de `server/services/` (meta: 60 %): `npm run tes
 | CP-56 | `brandService.test.ts` | Marca sin productos | `deleteBrand` | La elimina |
 | CP-57 | `brandService.test.ts` | Marca con un producto | `deleteBrand` | Error `hasProducts` y la marca sigue |
 | CP-58 | `brandService.test.ts` | Marca 999, que no existe | `deleteBrand` | Error `notFound` |
+| CP-59 | `brandLogoService.test.ts` | Marca sin logo; se sube un PNG | `saveBrandLogo` y `getBrandLogo` | Guarda `<id>.png` y lo entrega como `image/png` |
+| CP-60 | `brandLogoService.test.ts` | Marca con logo JPG; se sube un WebP | `saveBrandLogo` | Queda `<id>.webp` y se borra el JPG |
+| CP-61 | `brandLogoService.test.ts` | Archivo SVG | `saveBrandLogo` | Error `invalidLogo`; no guarda archivo ni cambia la marca |
+| CP-62 | `brandLogoService.test.ts` | PNG de 500 KB + 1 byte | `saveBrandLogo` | Error `invalidLogo` |
+| CP-63 | `brandLogoService.test.ts` | Marca 999, que no existe | `saveBrandLogo` | Error `notFound` |
+| CP-64 | `brandLogoService.test.ts` | Marca con logo; se quita dos veces | `removeBrandLogo` | Queda sin logo, se borra el archivo y la segunda vez no falla |
+| CP-65 | `brandLogoService.test.ts` | Marca sin productos y con logo | `deleteBrand` | Se borra también el archivo del logo |

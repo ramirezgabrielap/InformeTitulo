@@ -3,6 +3,7 @@ import {
   deleteBrandById, findBrandById, insertBrand, listAssignableBrands, listBrandNames, listBrands, updateBrandById
 } from '../../repositories/brandRepository'
 import { findSpecialistById } from '../../repositories/specialistRepository'
+import { deleteLogoFile } from '../../utils/logoStorage'
 import { compareSpanish } from '../compareSpanish'
 import { ServiceError } from '../serviceError'
 
@@ -47,6 +48,7 @@ export async function deleteBrand(id: number) {
     throw new ServiceError('hasProducts', 'La marca tiene productos. Elimínalos o muévelos a otra marca antes de eliminarla.')
   }
   await deleteBrandById(id)
+  if (brand.logo) await deleteLogoFile(brand.logo)
 }
 
 async function getExistingBrand(id: number) {

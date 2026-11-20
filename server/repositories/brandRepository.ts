@@ -78,3 +78,8 @@ export async function deleteBrandById(id: number) {
 function toBrandRow<T>(brand: T, productCount: number, freeProducts: number) {
   return { ...brand, productCount, isFree: productCount > 0 && freeProducts === productCount }
 }
+
+export async function updateBrandLogo(id: number, logo: string | null) {
+  const prisma = await getPrisma()
+  await prisma.brand.update({ where: { id }, data: { logo } })
+}
