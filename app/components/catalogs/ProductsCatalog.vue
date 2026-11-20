@@ -76,7 +76,7 @@ const stats = computed<StatItem[]>(() => {
       label: 'Instalaciones totales',
       value: formatNumber(values.installations),
       highlight: formatNumber(values.paidInstallations),
-      detail: `en productos de pago · ${formatPercent(values.paidInstallations, values.installations)}`
+      detail: `de pago · ${formatPercent(values.paidInstallations, values.installations)}`
     }
   ]
 })
