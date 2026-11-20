@@ -8,9 +8,9 @@ Resumen de lo acordado al definir el stack tecnológico. Documento completo con 
 - **Solo local (confirmado 19-11-2026):** la plataforma se usa solo desde el PC de la alumna. En este desarrollo no se considera instalarla en otro lugar (servidor, red de Cencosud ni VPN). Se mantiene que el servidor escuche solo en 127.0.0.1 (RNF-05).
 - ~~Sin login: la sesión se toma del usuario de Windows con `os.userInfo()` de Node. Si a futuro la usan otros analistas por VPN, se cambiaría a autenticación integrada de Windows (Negotiate/NTLM con node-expose-sspi).~~ Reemplazada el 19-11-2026.
 - ~~Sin roles ni administración de usuarios. Se registra una bitácora de uso con el usuario de Windows (RF-12).~~ Reemplazada el 19-11-2026.
-- **Login (decidido 19-11-2026):** la plataforma tiene inicio de sesión, construido con el sistema de autenticación del framework (Nuxt, desde el 19-11-2026; antes NestJS). Hay **un solo tipo de usuario** (sin roles); la primera usuaria queda marcada como administradora protegida (ver más abajo, 19-11-2026). Al principio, la única usuaria es la alumna.
+- **Login (decidido 19-11-2026):** la plataforma tiene inicio de sesión, construido con el sistema de autenticación del framework (Nuxt, desde el 19-11-2026; antes NestJS). ~~Hay un solo tipo de usuario (sin roles).~~ Desde el 20-11-2026 hay dos roles, Administrador y Usuario básico (ver "Roles"). Al principio, la única usuaria es la alumna.
 - **Mecanismo del login: sesión con cookie (decidido 19-11-2026).** ~~Librerías: `@nestjs/passport` + `passport-local` + `express-session`, con sesiones en SQLite.~~ **Con Nuxt (19-11-2026):** se usa `nuxt-auth-utils`. Al iniciar sesión, el servidor entrega una cookie httpOnly sellada (cifrada con una clave secreta del servidor). Cerrar sesión borra esa cookie. Las contraseñas se guardan con hash scrypt (`@adonisjs/hash`, la librería que usa el módulo; ver "Login implementado"). Diferencia con lo anterior: la sesión vive cifrada en la cookie y no en una tabla de SQLite, así que el servidor no puede invalidar una sesión abierta en otro navegador. Con una sola usuaria local es aceptable; si a futuro hiciera falta, se agrega una tabla de sesiones. Motivo: el frontend y la API salen del mismo origen (127.0.0.1, un puerto), así que no hace falta un token. La cookie httpOnly no la puede leer un script de la página, y cerrar sesión es inmediato. JWT quedó descartado: sirve para apps móviles o varias APIs, cuesta revocarlo y es expuesto si se guarda en el navegador.
-- **Sección Usuarios (decidido 19-11-2026):** se creará más adelante, para administrar los usuarios de la plataforma.
+- **Sección Usuarios (decidido 19-11-2026):** se creará más adelante, para administrar los usuarios de la plataforma. **Creada el 20-11-2026** dentro de Configuración (ver "Configuración → Usuarios").
 - La bitácora de uso (RF-12) registra al usuario que inició sesión, no al usuario de Windows (consecuencia del login, 19-11-2026).
 - **Datos simulados (confirmado 19-11-2026):** en este desarrollo todos los datos son simulados: archivos SCCM, catálogo, especialistas y usuarios. No se permite usar datos reales de Cencosud para estas pruebas. Los volúmenes de abajo sirven para dimensionar los datos de prueba.
 - **Ubicación de la base de datos (decidido 19-11-2026):** el archivo SQLite y sus archivos WAL van en `CENCOmpliance/data/`. Esa carpeta se excluye en el `.gitignore`. Los datos simulados se generan con un script de semilla (`prisma db seed`), que sí se versiona, para recrear la base desde cero. El respaldo con `VACUUM INTO` es opcional: si la base se daña, se regenera con la semilla. Si a futuro se usan datos reales, la base se movería a `%LOCALAPPDATA%\CENCOmpliance\` con respaldo obligatorio. El proyecto no debe quedar en una carpeta sincronizada por OneDrive mientras el servidor escribe en la base (en el PC actual OneDrive no está activo).
@@ -95,10 +95,34 @@ Resumen de lo acordado al definir el stack tecnológico. Documento completo con 
   - **`npm run db:migrate`:** ahora ejecuta también `prisma generate`, porque Prisma 7 ya no lo hace solo.
 - **Usuaria administradora protegida (decidido 19-11-2026):**
   - **Quién es:** la primera usuaria (la alumna) se insertó una sola vez, directo en la base local, con `isAdmin = true` y una contraseña generada al azar que se le entregó. No hay script ni semilla que la cree, y la semilla sigue cargando solo datos simulados.
-  - **Qué significa:** nadie puede borrarla ni cambiar su contraseña desde la plataforma. No es un rol: todos los usuarios ven y hacen lo mismo.
+  - **Qué significa:** nadie puede borrarla ni editarla, y no se le puede cambiar la contraseña desde la plataforma. ~~No es un rol.~~ Desde el 20-11-2026 es el rol Administrador (ver "Roles").
   - **Datos fuera del repositorio:** su correo y su contraseña no quedan en el código, en los `.env` ni en el repositorio.
   - **Si la base se regenera desde cero:** hay que volver a insertarla.
-  - **Pendiente:** la regla se aplicará en el servicio de usuarios cuando se construya la sección Usuarios, que todavía no existe.
+  - ~~Pendiente: aplicar la regla en el servicio de usuarios.~~ Aplicada el 20-11-2026 en `userService.ts` (casos CP-12 y CP-16).
+- **Roles (decidido 20-11-2026):** hay dos roles. Reemplaza a "un solo tipo de usuario, sin roles".
+  - **Administrador** (`isAdmin = true`): edita la configuración. **Es también una cuenta protegida**: no se puede editar ni borrar, y no se le puede cambiar la contraseña desde la plataforma.
+  - **Usuario básico** (`isAdmin = false`): solo puede leer la configuración.
+
+  Se mantiene el campo booleano `isAdmin`, sin enum ni tabla de roles (YAGNI con dos roles), así que no hizo falta una migración nueva. El administrador crea **solo usuarios básicos**: ningún formulario crea administradores. Hoy la única administradora es la alumna.
+- **Configuración → Usuarios (decidido 20-11-2026):** diseño en `../Diseño/specs/spec-configuracion.md`.
+  - **API** (`server/api/settings/users/`):
+    - `GET` lista los usuarios (cualquier sesión);
+    - `POST` crea, `PUT /:id` edita y `DELETE /:id` borra. Estas tres exigen administrador, con `requireAdmin()`.
+  - **Servicio** (`server/services/users/userService.ts`): aplica las reglas. Un administrador no se edita ni se borra, y el correo no se repite. Lanza `UserError` con un motivo (`notFound`, `protected`, `emailInUse`), y `toUserHttpError()` lo traduce a 404, 403 o 409.
+  - **Esquemas compartidos** (`shared/schemas/userSchema.ts`):
+    - la contraseña tiene mínimo 8 caracteres, con al menos una letra y un número;
+    - siempre se escribe dos veces, y la confirmación debe coincidir;
+    - al editar, la contraseña es opcional.
+  - **Nombres y orden (20-11-2026):**
+    - `shared/utils/formatPersonName.ts` guarda los nombres con mayúscula inicial y deja en minúscula las partículas (de, del, la, las, los, y). Se aplica en el esquema, así que vale igual en la pantalla y en el servidor.
+    - `getUsers()` ordena con `localeCompare` en español, porque SQLite ordena por código de carácter y dejaba al final los nombres en minúscula o con acento.
+    - Los nombres que ya estaban guardados se corrigieron una vez ("juan Dinamarca" → "Juan Dinamarca").
+  - **Pantallas:** el listado se pide con `useFetch`. TanStack Query se agregará cuando una pantalla lo necesite (YAGNI).
+  - **Componentes:**
+    - de shadcn-vue se agregó el modal (`ui/dialog`, solo las piezas que se usan), ajustado a la §3.5 de la spec de mantenedores;
+    - componentes comunes nuevos: `ConfirmDialog` (confirmación de eliminar), `AppToast` con `useToast` (aviso "Cambios guardados") y `RoleBadge`.
+  - **Limitación aceptada:** si se borra un usuario que tiene la sesión abierta en otro navegador, esa sesión sigue activa hasta que la cierre o venza la cookie, porque la sesión vive en la cookie (ver "Mecanismo del login").
+- **Parámetros configurables (decidido 20-11-2026, para más adelante):** los valores que puedan cambiar (máximos, umbrales, por ejemplo el 90 % de compliance del Dashboard) **no van fijos en el código**. Van en Configuración, guardados en la base, y solo un administrador los edita. Cuando aparezca el primero se crea su modelo (por ejemplo, una tabla `Setting`) y su subsección en Configuración.
 - **Nombres en inglés (decidido 19-11-2026, regla de la alumna):** todo archivo, carpeta, variable, función, tipo y componente del código va en inglés. También las páginas y sus URL, las rutas de la API, los modelos de Prisma y los scripts de npm. Siguen en español los textos de pantalla, los comentarios, las descripciones de las pruebas y los .md. La tabla de equivalencias del dominio (Producto → `Product`, Marca → `Brand`, Mantenedores → `catalogs`…) está en `Reglas de desarrollo.md` §5. Se renombró lo ya hecho:
   - `servidor.env` → `server.env` (luego pasó a `.env`, 19-11-2026);
   - `Iniciar CENCOmpliance.bat` → `Start CENCOmpliance.bat`;

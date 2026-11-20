@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronsUpDown, LogOut } from '@lucide/vue'
+import { ChevronsUpDown, LogOut, Settings } from '@lucide/vue'
 
 const { user, clear } = useUserSession()
 const initials = computed(() => getInitials(user.value?.name ?? ''))
@@ -20,12 +20,17 @@ async function signOut() {
       </span>
       <span class="min-w-0 flex-1">
         <span class="block truncate text-[12.5px] font-medium">{{ user.name }}</span>
-        <span class="block truncate text-[11px] text-text-3">{{ user.email }}</span>
+        <RoleBadge :is-admin="user.isAdmin" compact class="mt-0.5" />
       </span>
       <ChevronsUpDown class="size-3.5 flex-none text-text-3" />
     </DropdownMenuTrigger>
 
     <DropdownMenuContent side="top" align="start" class="w-(--reka-dropdown-menu-trigger-width)">
+      <DropdownMenuItem @select="navigateTo('/settings/users')">
+        <Settings />
+        Configuración
+      </DropdownMenuItem>
+      <DropdownMenuSeparator />
       <DropdownMenuItem @select="signOut">
         <LogOut />
         Cerrar sesión

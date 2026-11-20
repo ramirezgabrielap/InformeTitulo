@@ -15,7 +15,7 @@ Se aplican los dos principios que se miden en la universidad, y se documentan en
 - Los demás principios (O, L, D) no se fuerzan. Solo se usan si salen naturalmente.
 
 ## 3. Estructura de carpetas
-**Cada sección tiene su propia carpeta** en las pantallas, los componentes, la API y los servicios. Las secciones son las del menú del diseño: `dashboard`, `reports` (Reportes), `catalogs` (Mantenedores), `tools` (Herramientas), más `login` y `users` (Usuarios). Los nombres van en inglés (ver §5).
+**Cada sección tiene su propia carpeta** en las pantallas, los componentes, la API y los servicios. Las secciones son las del menú del diseño: `dashboard`, `reports` (Reportes), `catalogs` (Mantenedores), `tools` (Herramientas), más `login` y `settings` (Configuración, a la que se entra desde el menú de usuario; su primera subsección es `users`, decidido 20-11-2026). Los nombres van en inglés (ver §5).
 
 ```
 CENCOmpliance/
@@ -26,23 +26,30 @@ CENCOmpliance/
 │   │   ├── reports/             ← products.vue, brands.vue, specialists.vue, management.vue, committee.vue
 │   │   ├── catalogs/            ← products.vue, brands.vue, specialists.vue
 │   │   ├── tools/               ← data-upload.vue
-│   │   └── users/
+│   │   ├── settings.vue         ← Configuración: encabezado + submenú
+│   │   └── settings/            ← index.vue (lleva a users), users.vue
 │   ├── components/
 │   │   ├── common/              ← piezas reutilizables: tablas, botones, modales, filtros, indicadores
 │   │   ├── ui/                  ← componentes de shadcn-vue (ajustados al mockup)
+│   │   ├── login/
 │   │   ├── dashboard/
 │   │   ├── reports/
 │   │   ├── catalogs/
-│   │   └── tools/
+│   │   ├── tools/
+│   │   └── settings/
 │   ├── composables/             ← lógica de pantalla reutilizable (useXxx.ts)
-│   ├── layouts/                 ← menú y estructura general
+│   ├── layouts/                 ← default (menú y hoja) y auth (login)
+│   ├── middleware/              ← protección de pantallas (sesión)
+│   ├── utils/                   ← funciones chicas de pantalla (getInitials, getRoleLabel)
 │   └── assets/css/
 ├── server/                      ← API (Nitro), en capas
 │   ├── api/<section>/           ← 1. rutas: reciben la petición y responden
 │   ├── services/<section>/      ← 2. lógica de negocio (cruce, indicadores, cierres)
 │   ├── repositories/            ← 3. acceso a datos con Prisma (uno por entidad)
-│   └── utils/                   ← funciones comunes del servidor
+│   ├── middleware/              ← protección de la API (sesión)
+│   └── utils/                   ← funciones comunes del servidor (requireAdmin, getIdParam…)
 ├── shared/schemas/              ← esquemas Zod usados por pantallas y servidor
+├── shared/types/                ← tipos compartidos (usuario de la sesión)
 ├── prisma/                      ← schema.prisma, migraciones y seed (datos simulados)
 ├── tests/                       ← pruebas de la lógica de negocio
 └── data/                        ← base SQLite local (no se versiona)
