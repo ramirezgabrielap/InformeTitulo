@@ -30,3 +30,6 @@ desktop.ini
 
 # Cliente de Prisma generado (se crea con npm install / prisma generate)
 server/generated/
+
+# Informe de cobertura de las pruebas
+coverage/

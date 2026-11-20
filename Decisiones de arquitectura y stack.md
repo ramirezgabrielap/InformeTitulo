@@ -59,6 +59,13 @@ Resumen de lo acordado al definir el stack tecnológico. Documento completo con 
   - **Pragmas:** `crearClientePrisma()` (`server/utils/baseDatos.ts`) crea la carpeta `data/` si falta y activa el modo WAL y `foreign_keys ON`. Está probado en desarrollo y en el build de producción.
   - **Scripts:** `db:generar`, `db:migrar` (`prisma migrate dev`) y `db:semilla` (`prisma db seed`, con `tsx prisma/seed.ts`).
   - **Sin migraciones todavía:** la primera se crea con el primer modelo (YAGNI).
+- **Pruebas (decidido 19-11-2026):**
+  - **Versión:** Vitest 4.1.12, con `@vitest/coverage-v8` para la cobertura.
+  - **Configuración** (`vitest.config.ts`): las pruebas están en `tests/**/*.test.ts` y corren en entorno Node. La cobertura solo mide `server/services/`, con un umbral de 60 % de líneas (Rúbrica C5).
+  - **Comandos:** `npm test` y `npm run test:cobertura`.
+  - **Base en memoria:** las pruebas del servidor usan `crearClientePrisma(':memory:')`.
+  - **Pendiente para más adelante:** `@nuxt/test-utils` y Vue Test Utils se instalan cuando haya un composable o un componente con lógica propia que probar (YAGNI).
+  - **Casos de prueba:** la tabla está en `tests/Casos de prueba.md`.
 - **Scripts de instalación autorizados (19-11-2026):** npm 11 pide autorizar los paquetes que ejecutan scripts al instalarse. Quedaron autorizados en `allowScripts` de `package.json`: better-sqlite3, prisma, @prisma/engines y esbuild. Están fijados por versión, así que al actualizarlos hay que volver a autorizarlos (`npm install-scripts approve <paquete>`).
 - Docker descartado: Docker Desktop requiere suscripción pagada en empresas de más de 250 empleados (argumento coherente con un área de licenciamiento).
 - ~~Exportación solo en XLSX (decidido 08-11-2026): el PDF ya no es necesario, por lo que PDFKit sale del stack.~~ Reemplazada el 19-11-2026.
