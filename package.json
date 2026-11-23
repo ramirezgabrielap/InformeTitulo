@@ -11,7 +11,8 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev && prisma generate",
     "db:seed": "prisma db seed",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "db:seed-uploads": "tsx prisma/seedUploads.ts"
   },
   "dependencies": {
     "@adonisjs/hash": "^9.1.1",
