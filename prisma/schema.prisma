@@ -8,13 +8,14 @@ datasource db {
 }
 
 model User {
-  id           Int      @id @default(autoincrement())
+  id           Int          @id @default(autoincrement())
   name         String
-  email        String   @unique
+  email        String       @unique
   passwordHash String
-  isAdmin      Boolean  @default(false)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  isAdmin      Boolean      @default(false)
+  dataUploads  DataUpload[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
 }
 
 enum Administration {
@@ -57,13 +58,46 @@ model Brand {
 }
 
 model Product {
-  id            Int            @id @default(autoincrement())
-  name          String         @unique
-  paymentType   PaymentType?
-  authorization Authorization?
-  installations Int            @default(0)
-  brandId       Int
-  brand         Brand          @relation(fields: [brandId], references: [id])
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
+  id                    Int                    @id @default(autoincrement())
+  name                  String                 @unique
+  paymentType           PaymentType?
+  authorization         Authorization?
+  installations         Int                    @default(0)
+  uploadedInstallations UploadedInstallation[]
+  brandId               Int
+  brand                 Brand                  @relation(fields: [brandId], references: [id])
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+}
+
+enum DataUploadStatus {
+  SUCCEEDED
+  FAILED
+  DELETED
+}
+
+model DataUpload {
+  id            Int                    @id @default(autoincrement())
+  dataDate      DateTime
+  uploadedAt    DateTime               @default(now())
+  fileName      String
+  fileHash      String
+  status        DataUploadStatus
+  userId        Int
+  user          User                   @relation(fields: [userId], references: [id])
+  installations UploadedInstallation[]
+  createdAt     DateTime               @default(now())
+
+  @@index([dataDate])
+}
+
+model UploadedInstallation {
+  id            Int        @id @default(autoincrement())
+  installations Int
+  dataUploadId  Int
+  dataUpload    DataUpload @relation(fields: [dataUploadId], references: [id], onDelete: Cascade)
+  productId     Int
+  product       Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([dataUploadId, productId])
 }
