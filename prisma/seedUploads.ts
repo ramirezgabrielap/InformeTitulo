@@ -1,4 +1,4 @@
-// Crea cargas simuladas a partir de los productos de la base local, para probar los reportes antes de tener la Carga de datos.
+// Vuelve a crear las cargas simuladas tomando como base la última carga simulada de la base local.
 // Si hay poco software de Pago no autorizado, marca algunos productos de Pago como No autorizados hasta llegar a ~5 % de sus instalaciones.
 // Nunca usar datos reales de Cencosud.
 import { createHash } from 'node:crypto'
@@ -64,12 +64,31 @@ function buildSnapshots(products: SimulatedProduct[]) {
   return snapshots
 }
 
-async function markUnauthorizedPaidProducts(prisma: PrismaClient) {
-  const paid = await prisma.product.findMany({
-    where: { paymentType: 'PAID' },
-    orderBy: [{ installations: 'desc' }, { id: 'asc' }],
-    select: { id: true, installations: true, authorization: true }
+interface BaseProduct {
+  id: number
+  installations: number
+  paymentType: string | null
+  authorization: string | null
+}
+
+async function loadLatestSimulatedSnapshot(prisma: PrismaClient): Promise<BaseProduct[]> {
+  const latest = await prisma.dataUpload.findFirst({
+    where: { fileName: { startsWith: FILE_PREFIX }, status: 'SUCCEEDED' },
+    orderBy: { dataDate: 'desc' },
+    select: { id: true }
   })
+  if (!latest) throw new Error('No hay cargas simuladas en la base para usar como base.')
+  const rows = await prisma.uploadedInstallation.findMany({
+    where: { dataUploadId: latest.id, installations: { gt: 0 } },
+    select: { installations: true, product: { select: { id: true, paymentType: true, authorization: true } } }
+  })
+  return rows.map(({ installations, product }) => ({ ...product, installations }))
+}
+
+async function markUnauthorizedPaidProducts(prisma: PrismaClient, catalog: BaseProduct[]) {
+  const paid = catalog
+    .filter(product => product.paymentType === 'PAID')
+    .sort((a, b) => b.installations - a.installations || a.id - b.id)
   const paidTotal = paid.reduce((total, product) => total + product.installations, 0)
   let unauthorized = paid
     .filter(product => product.authorization === 'UNAUTHORIZED')
@@ -83,6 +102,7 @@ async function markUnauthorizedPaidProducts(prisma: PrismaClient) {
     unauthorized += product.installations
   }
   await prisma.product.updateMany({ where: { id: { in: ids } }, data: { authorization: 'UNAUTHORIZED' } })
+  for (const product of catalog) if (ids.includes(product.id)) product.authorization = 'UNAUTHORIZED'
   return ids.length
 }
 
@@ -113,13 +133,10 @@ async function main() {
     const user = await prisma.user.findFirst({ orderBy: { id: 'asc' }, select: { id: true } })
     if (!user) throw new Error('No hay usuarios en la base: inicia sesión al menos una vez antes de simular cargas.')
 
-    const marked = await markUnauthorizedPaidProducts(prisma)
+    const catalog = await loadLatestSimulatedSnapshot(prisma)
+    const marked = await markUnauthorizedPaidProducts(prisma, catalog)
     console.log(`Productos de Pago marcados como No autorizados: ${marked}`)
     const deleted = await prisma.dataUpload.deleteMany({ where: { fileName: { startsWith: FILE_PREFIX } } })
-    const catalog = await prisma.product.findMany({
-      where: { installations: { gt: 0 } },
-      select: { id: true, installations: true, paymentType: true, authorization: true }
-    })
     const products = catalog.map(product => ({
       id: product.id,
       installations: product.installations,

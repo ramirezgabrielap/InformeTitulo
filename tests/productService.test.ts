@@ -5,6 +5,7 @@ import {
   createProduct, deleteProduct, getProductIndicators, getProducts, updateProduct
 } from '../server/services/products/productService'
 import { productListQuerySchema } from '../shared/schemas/productSchema'
+import { addUploadedInstallations } from './helpers/addUploadedInstallations'
 import { createTestDatabase } from './helpers/createTestDatabase'
 
 let prisma: PrismaClient
@@ -39,7 +40,8 @@ async function createProductRecord(
   authorization: Authorization | null = 'AUTHORIZED',
   installations = 0
 ) {
-  const product = await prisma.product.create({ data: { name, brandId, paymentType, authorization, installations } })
+  const product = await prisma.product.create({ data: { name, brandId, paymentType, authorization } })
+  if (installations > 0) await addUploadedInstallations(prisma, product.id, installations)
   return product.id
 }
 
@@ -140,14 +142,45 @@ describe('getProductIndicators', () => {
   })
 })
 
+describe('instalaciones desde la última carga', () => {
+  it('CP-88: usa la carga exitosa con la fecha de datos más reciente, sin importar el orden de subida', async () => {
+    const brandId = await createBrandId()
+    const visor = await createProductRecord('Visor', brandId, 'PAID', 'AUTHORIZED')
+    const editor = await createProductRecord('Editor', brandId, 'FREE', 'AUTHORIZED')
+    await addUploadedInstallations(prisma, visor, 40, '2026-11-17')
+    await addUploadedInstallations(prisma, visor, 10, '2026-11-03')
+    await addUploadedInstallations(prisma, editor, 99, '2026-11-03')
+    await addUploadedInstallations(prisma, visor, 500, '2026-11-20', 'FAILED')
+    await addUploadedInstallations(prisma, visor, 700, '2026-11-21', 'DELETED')
+
+    const { rows } = await getProducts(query())
+
+    expect(rows.map(row => [row.name, row.installations])).toEqual([['Editor', 0], ['Visor', 40]])
+    expect(await getProductIndicators()).toMatchObject({ installations: 40, paidInstallations: 40 })
+  })
+
+  it('CP-89: sin cargas exitosas, las instalaciones son 0', async () => {
+    const brandId = await createBrandId()
+    const visor = await createProductRecord('Visor', brandId)
+    await addUploadedInstallations(prisma, visor, 500, '2026-11-20', 'FAILED')
+
+    const { rows } = await getProducts(query())
+
+    expect(rows[0]!.installations).toBe(0)
+    expect(await getProductIndicators()).toMatchObject({ installations: 0, paidInstallations: 0 })
+  })
+})
+
 describe('createProduct', () => {
-  it('CP-73: con datos válidos, lo crea con 0 instalaciones', async () => {
+  it('CP-73: con datos válidos, lo crea pendiente de aparecer en una carga (0 instalaciones)', async () => {
     const brandId = await createBrandId()
 
     const { id } = await createProduct({ name: 'Visor', brandId, paymentType: 'FREEMIUM', authorization: 'AUTHORIZED' })
 
     const product = await prisma.product.findUniqueOrThrow({ where: { id } })
-    expect(product).toMatchObject({ name: 'Visor', brandId, paymentType: 'FREEMIUM', installations: 0 })
+    expect(product).toMatchObject({ name: 'Visor', brandId, paymentType: 'FREEMIUM' })
+    const page = await getProducts(query())
+    expect(page.rows[0]!.installations).toBe(0)
   })
 
   it('CP-74: nombre que ya existe, lo rechaza', async () => {
@@ -179,8 +212,8 @@ describe('updateProduct', () => {
 
     await updateProduct(id, { name: 'Visor', brandId, paymentType: 'PAID', authorization: 'UNAUTHORIZED' })
 
-    const product = await prisma.product.findUniqueOrThrow({ where: { id } })
-    expect(product).toMatchObject({ paymentType: 'PAID', authorization: 'UNAUTHORIZED', installations: 75 })
+    const { rows } = await getProducts(query())
+    expect(rows[0]).toMatchObject({ paymentType: 'PAID', authorization: 'UNAUTHORIZED', installations: 75 })
   })
 
   it('CP-77: producto que no existe, lo rechaza', async () => {

@@ -2,7 +2,7 @@ import type { BrandAdministration } from './catalogs'
 
 export interface TopPaidBrand {
   name: string
-  administration: BrandAdministration
+  administration: BrandAdministration | null
   installations: number
 }
 

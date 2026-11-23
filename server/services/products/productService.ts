@@ -1,29 +1,34 @@
 import type { Prisma } from '../../generated/prisma/client'
 import type { ProductInput, ProductListQuery } from '../../../shared/schemas/productSchema'
 import { findBrandById } from '../../repositories/brandRepository'
+import { findLatestSucceededUploadId } from '../../repositories/dataUploadRepository'
 import {
-  countProducts, deleteProductById, findProductById, findProductByName, insertProduct, listProductsPage,
-  sumInstallations, updateProductById
+  countProducts, deleteProductById, findProductById, findProductByName, insertProduct, listProductsPage, updateProductById
 } from '../../repositories/productRepository'
+import { findInstallationsByProduct, sumInstallations } from '../../repositories/uploadedInstallationRepository'
 import { ServiceError } from '../serviceError'
 
 const PENDING: Prisma.ProductWhereInput = { OR: [{ paymentType: null }, { authorization: null }] }
 const CLASSIFIED: Prisma.ProductWhereInput = { paymentType: { not: null }, authorization: { not: null } }
 
 export async function getProducts(query: ProductListQuery) {
-  const { rows, total } = await listProductsPage(
-    buildFilter(query), query.isDescending, (query.page - 1) * query.pageSize, query.pageSize)
-  return { rows, total }
+  const [{ rows, total }, dataUploadId] = await Promise.all([
+    listProductsPage(buildFilter(query), query.isDescending, (query.page - 1) * query.pageSize, query.pageSize),
+    findLatestSucceededUploadId()
+  ])
+  const installations = await findInstallationsByProduct(dataUploadId, rows.map(row => row.id))
+  return { rows: rows.map(row => ({ ...row, installations: installations.get(row.id) ?? 0 })), total }
 }
 
 export async function getProductIndicators() {
+  const dataUploadId = await findLatestSucceededUploadId()
   const [products, paid, authorized, unauthorized, installations, paidInstallations] = await Promise.all([
     countProducts(),
     countProducts({ paymentType: 'PAID' }),
     countProducts({ authorization: 'AUTHORIZED' }),
     countProducts({ authorization: 'UNAUTHORIZED' }),
-    sumInstallations(),
-    sumInstallations({ paymentType: 'PAID' })
+    sumInstallations(dataUploadId),
+    sumInstallations(dataUploadId, { paymentType: 'PAID' })
   ])
   return { products, paid, authorized, unauthorized, installations, paidInstallations }
 }

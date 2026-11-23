@@ -49,6 +49,7 @@ const specialistOptions = computed(() => props.specialists.map(specialist => ({
 const subtitle = computed(() => {
   if (!props.brand) return ''
   if (props.brand.isFree) return 'Gratuita'
+  if (!props.brand.administration) return 'Pendiente de clasificación'
   return props.brand.administration === 'LICENSING' ? 'Administra Licen' : 'Marca Externa'
 })
 

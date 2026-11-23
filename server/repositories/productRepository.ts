@@ -7,7 +7,6 @@ const PRODUCT_FIELDS = {
   name: true,
   paymentType: true,
   authorization: true,
-  installations: true,
   brand: { select: { id: true, name: true } }
 } as const
 
@@ -23,12 +22,6 @@ export async function listProductsPage(where: Prisma.ProductWhereInput, isDescen
 export async function countProducts(where: Prisma.ProductWhereInput = {}) {
   const prisma = await getPrisma()
   return prisma.product.count({ where })
-}
-
-export async function sumInstallations(where: Prisma.ProductWhereInput = {}) {
-  const prisma = await getPrisma()
-  const result = await prisma.product.aggregate({ where, _sum: { installations: true } })
-  return result._sum.installations ?? 0
 }
 
 export async function findProductById(id: number) {
@@ -54,10 +47,4 @@ export async function updateProductById(id: number, data: ProductInput) {
 export async function deleteProductById(id: number) {
   const prisma = await getPrisma()
   await prisma.product.delete({ where: { id } })
-}
-
-export async function sumInstallationsByBrand(where: Prisma.ProductWhereInput = {}) {
-  const prisma = await getPrisma()
-  const groups = await prisma.product.groupBy({ by: ['brandId'], where, _sum: { installations: true } })
-  return new Map(groups.map(group => [group.brandId, group._sum.installations ?? 0]))
 }

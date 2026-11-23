@@ -1,13 +1,15 @@
 import { listBrands } from '../../repositories/brandRepository'
-import { sumInstallationsByBrand } from '../../repositories/productRepository'
+import { findLatestSucceededUploadId } from '../../repositories/dataUploadRepository'
+import { sumInstallationsByBrand } from '../../repositories/uploadedInstallationRepository'
 import { compareSpanish } from '../compareSpanish'
 
 const TOP_BRANDS = 10
 
 export async function getBrandReport() {
+  const dataUploadId = await findLatestSucceededUploadId()
   const [brands, paidInstallations] = await Promise.all([
     listBrands(),
-    sumInstallationsByBrand({ paymentType: 'PAID' })
+    sumInstallationsByBrand(dataUploadId, { paymentType: 'PAID' })
   ])
   const managedBrands = brands.filter(brand => !brand.isFree)
   const topPaidBrands = managedBrands

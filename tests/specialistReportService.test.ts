@@ -1,6 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { PaymentType, PrismaClient } from '../server/generated/prisma/client'
 import { getSpecialistReport } from '../server/services/reports/specialistReportService'
+import { addUploadedInstallations } from './helpers/addUploadedInstallations'
 import { createTestDatabase } from './helpers/createTestDatabase'
 
 let prisma: PrismaClient
@@ -29,7 +30,8 @@ async function createSpecialistId(name: string, lastName: string) {
 async function createBrandRecord(name: string, specialistId: number, products: [PaymentType | null, number][] = []) {
   const brand = await prisma.brand.create({ data: { name, administration: 'LICENSING', specialistId } })
   for (const [index, [paymentType, installations]] of products.entries()) {
-    await prisma.product.create({ data: { name: `${name} ${index + 1}`, brandId: brand.id, paymentType, installations } })
+    const product = await prisma.product.create({ data: { name: `${name} ${index + 1}`, brandId: brand.id, paymentType } })
+    await addUploadedInstallations(prisma, product.id, installations)
   }
 }
 

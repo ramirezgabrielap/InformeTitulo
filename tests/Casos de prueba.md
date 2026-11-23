@@ -78,10 +78,10 @@ Ejecutar: `npm test`. Cobertura de `server/services/` (meta: 60 %): `npm run tes
 | CP-70 | `productService.test.ts` | Un producto clasificado, uno sin tipo de pago y uno sin autorización | `getProducts` | Pendientes: `Sin autorización` y `Sin tipo`; clasificados: `Clasificado` |
 | CP-71 | `productService.test.ts` | Consulta vacía; tamaño de página 30 | `productListQuerySchema` | Página 1 de 25, ascendente; 30 se rechaza |
 | CP-72 | `productService.test.ts` | 2 de pago (100 y 50 instalaciones), 1 Free (30), 1 pendiente (20) | `getProductIndicators` | 4 productos, 2 de pago, 2 autorizados, 1 no autorizado, 200 instalaciones, 150 de pago |
-| CP-73 | `productService.test.ts` | `Visor`, Freemium, Autorizado | `createProduct` | Lo crea con 0 instalaciones |
+| CP-73 | `productService.test.ts` | `Visor`, Freemium, Autorizado | `createProduct` | Lo crea; como no viene en ninguna carga, muestra 0 instalaciones |
 | CP-74 | `productService.test.ts` | Ya existe `Visor` | `createProduct` | Error `nameInUse` |
 | CP-75 | `productService.test.ts` | Marca 999, que no existe | `createProduct` | Error `brandNotFound` |
-| CP-76 | `productService.test.ts` | Producto pendiente con 75 instalaciones; se clasifica Pago y No autorizado | `updateProduct` | Queda clasificado y conserva las 75 instalaciones |
+| CP-76 | `productService.test.ts` | Producto pendiente con 75 instalaciones; se clasifica Pago y No autorizado | `updateProduct` | Queda clasificado y sigue mostrando las 75 instalaciones de la última carga |
 | CP-77 | `productService.test.ts` | Producto 999, que no existe | `updateProduct` | Error `notFound` |
 | CP-78 | `productService.test.ts` | Producto existente; luego el mismo id | `deleteProduct` | Lo elimina; la segunda vez, error `notFound` |
 | CP-79 | `productService.test.ts` | Existe `Podman`; se crea `podman` | `createProduct` | Error `nameInUse` |
@@ -93,3 +93,6 @@ Ejecutar: `npm test`. Cobertura de `server/services/` (meta: 60 %): `npm run tes
 | CP-85 | `specialistReportService.test.ts` | Ana con `Nubetec` (Pago 100, Free 500, pendiente 50); Bruno con `Planilla` (Pago 40) y `Visor` (Pago 10, Freemium 70); Carla sin marcas | `getSpecialistReport` | Orden Bruno (2 marcas, 50), Ana (1, 100), Carla (0, 0); 1 sin marcas, 3 marcas y 150 instalaciones en total |
 | CP-86 | `specialistReportService.test.ts` | Óscar, Pablo y Andrea, todos sin marcas | `getSpecialistReport` | Orden Andrea, Óscar, Pablo |
 | CP-87 | `specialistReportService.test.ts` | Sin especialistas | `getSpecialistReport` | Totales en 0 y lista vacía |
+| CP-88 | `productService.test.ts` | `Visor`: 40 en la carga del 17-11 y 10 en la del 03-11 (subida después); `Editor` solo en la del 03-11; una carga fallida del 20-11 y una eliminada del 21-11 | `getProducts` y `getProductIndicators` | Usa la del 17-11: `Visor` 40, `Editor` 0; 40 instalaciones, 40 de pago |
+| CP-89 | `productService.test.ts` | Solo una carga fallida | `getProducts` y `getProductIndicators` | Instalaciones en 0 |
+| CP-90 | `brandReportService.test.ts` | `Nubetec` con Pago 300 el 17-11, 900 el 01-11 y 50 en una carga eliminada del 25-11 | `getBrandReport` | Top: `Nubetec` 300 |

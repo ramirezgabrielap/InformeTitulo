@@ -16,7 +16,7 @@ export type BrandAdministration = 'LICENSING' | 'EXTERNAL'
 export interface BrandRow {
   id: number
   name: string
-  administration: BrandAdministration
+  administration: BrandAdministration | null
   logo: string | null
   specialist: { id: number, name: string, lastName: string } | null
   productCount: number

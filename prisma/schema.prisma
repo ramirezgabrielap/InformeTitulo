@@ -46,15 +46,17 @@ model Specialist {
 }
 
 model Brand {
-  id             Int            @id @default(autoincrement())
-  name           String         @unique
-  administration Administration
-  logo           String?
-  specialistId   Int?
-  specialist     Specialist?    @relation(fields: [specialistId], references: [id])
-  products       Product[]
-  createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
+  id                Int             @id @default(autoincrement())
+  name              String          @unique
+  administration    Administration?
+  logo              String?
+  specialistId      Int?
+  specialist        Specialist?     @relation(fields: [specialistId], references: [id])
+  products          Product[]
+  createdInUploadId Int?
+  createdInUpload   DataUpload?     @relation(fields: [createdInUploadId], references: [id], onDelete: SetNull)
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
 }
 
 model Product {
@@ -62,10 +64,11 @@ model Product {
   name                  String                 @unique
   paymentType           PaymentType?
   authorization         Authorization?
-  installations         Int                    @default(0)
   uploadedInstallations UploadedInstallation[]
   brandId               Int
   brand                 Brand                  @relation(fields: [brandId], references: [id])
+  createdInUploadId     Int?
+  createdInUpload       DataUpload?            @relation(fields: [createdInUploadId], references: [id], onDelete: SetNull)
   createdAt             DateTime               @default(now())
   updatedAt             DateTime               @updatedAt
 }
@@ -77,16 +80,18 @@ enum DataUploadStatus {
 }
 
 model DataUpload {
-  id            Int                    @id @default(autoincrement())
-  dataDate      DateTime
-  uploadedAt    DateTime               @default(now())
-  fileName      String
-  fileHash      String
-  status        DataUploadStatus
-  userId        Int
-  user          User                   @relation(fields: [userId], references: [id])
-  installations UploadedInstallation[]
-  createdAt     DateTime               @default(now())
+  id              Int                    @id @default(autoincrement())
+  dataDate        DateTime
+  uploadedAt      DateTime               @default(now())
+  fileName        String
+  fileHash        String
+  status          DataUploadStatus
+  userId          Int
+  user            User                   @relation(fields: [userId], references: [id])
+  installations   UploadedInstallation[]
+  createdProducts Product[]
+  createdBrands   Brand[]
+  createdAt       DateTime               @default(now())
 
   @@index([dataDate])
 }

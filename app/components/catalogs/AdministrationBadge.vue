@@ -2,17 +2,17 @@
 import type { BrandAdministration } from '#shared/types/catalogs'
 
 defineProps<{
-  administration: BrandAdministration
+  administration: BrandAdministration | null
   isFree: boolean
 }>()
 </script>
 
 <template>
   <span
-    v-if="isFree"
+    v-if="isFree || !administration"
     class="inline-flex items-center rounded-full bg-[#F4F4F5] px-[9px] py-px text-xs font-medium whitespace-nowrap text-text-3"
   >
-    Gratuita
+    {{ isFree ? 'Gratuita' : 'Pendiente' }}
   </span>
   <span
     v-else

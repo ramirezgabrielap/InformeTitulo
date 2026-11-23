@@ -1,6 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Administration, PaymentType, PrismaClient } from '../server/generated/prisma/client'
 import { getBrandReport } from '../server/services/reports/brandReportService'
+import { addUploadedInstallations } from './helpers/addUploadedInstallations'
 import { createTestDatabase } from './helpers/createTestDatabase'
 
 let prisma: PrismaClient
@@ -34,12 +35,24 @@ async function createBrandRecord(
     ? await prisma.specialist.create({ data: { name: 'Ana', lastName: 'Rojas', email: `${name}@example.com` } })
     : null
   const brand = await prisma.brand.create({ data: { name, administration, specialistId: specialist?.id } })
-  for (const [index, product] of products.entries()) {
-    await prisma.product.create({ data: { name: `${name} producto ${index + 1}`, brandId: brand.id, ...product } })
+  for (const [index, { paymentType, installations }] of products.entries()) {
+    const product = await prisma.product.create({ data: { name: `${name} producto ${index + 1}`, brandId: brand.id, paymentType } })
+    await addUploadedInstallations(prisma, product.id, installations)
   }
 }
 
 describe('getBrandReport', () => {
+  it('CP-90: el top usa la última carga exitosa por fecha de datos', async () => {
+    await createBrandRecord('Nubetec', [{ paymentType: 'PAID', installations: 300 }])
+    const product = await prisma.product.findFirstOrThrow()
+    await addUploadedInstallations(prisma, product.id, 900, '2026-11-01')
+    await addUploadedInstallations(prisma, product.id, 50, '2026-11-25', 'DELETED')
+
+    const { topPaidBrands } = await getBrandReport()
+
+    expect(topPaidBrands).toEqual([{ name: 'Nubetec', administration: 'EXTERNAL', installations: 300 }])
+  })
+
   it('CP-81: cuenta las marcas por administración y las no gratuitas sin especialista', async () => {
     await createBrandRecord('Licen', [{ paymentType: 'PAID', installations: 10 }], 'LICENSING', true)
     await createBrandRecord('Externa con especialista', [{ paymentType: 'FREEMIUM', installations: 5 }], 'EXTERNAL', true)

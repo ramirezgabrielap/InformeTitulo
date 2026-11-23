@@ -1,10 +1,12 @@
-import { sumInstallationsByBrand } from '../../repositories/productRepository'
+import { findLatestSucceededUploadId } from '../../repositories/dataUploadRepository'
+import { sumInstallationsByBrand } from '../../repositories/uploadedInstallationRepository'
 import { getSpecialists } from '../specialists/specialistService'
 
 export async function getSpecialistReport() {
+  const dataUploadId = await findLatestSucceededUploadId()
   const [specialists, paidInstallations] = await Promise.all([
     getSpecialists(),
-    sumInstallationsByBrand({ paymentType: 'PAID' })
+    sumInstallationsByBrand(dataUploadId, { paymentType: 'PAID' })
   ])
   const rows = specialists
     .map(specialist => ({
