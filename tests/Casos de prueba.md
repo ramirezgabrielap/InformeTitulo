@@ -96,3 +96,28 @@ Ejecutar: `npm test`. Cobertura de `server/services/` (meta: 60 %): `npm run tes
 | CP-88 | `productService.test.ts` | `Visor`: 40 en la carga del 17-11 y 10 en la del 03-11 (subida después); `Editor` solo en la del 03-11; una carga fallida del 20-11 y una eliminada del 21-11 | `getProducts` y `getProductIndicators` | Usa la del 17-11: `Visor` 40, `Editor` 0; 40 instalaciones, 40 de pago |
 | CP-89 | `productService.test.ts` | Solo una carga fallida | `getProducts` y `getProductIndicators` | Instalaciones en 0 |
 | CP-90 | `brandReportService.test.ts` | `Nubetec` con Pago 300 el 17-11, 900 el 01-11 y 50 en una carga eliminada del 25-11 | `getBrandReport` | Top: `Nubetec` 300 |
+| CP-91 | `uploadFileParser.test.ts` | Encabezados `fecha`, `Software`, `Count`, `Fabricante`; `Podman` 3 y `podman` 2; una fila vacía | `parseUploadTable` | Sin errores; fecha 22-11-2026; `Podman` 5 y `Visor` 10 |
+| CP-92 | `uploadFileParser.test.ts` | Fecha como `09-11-2026`, `09/11/2026`, `2026-11-09`, con hora y como celda de fecha | `parseUploadTable` | Siempre 09-11-2026 |
+| CP-93 | `uploadFileParser.test.ts` | Encabezados `Producto`, `Marca`, `Total` | `parseUploadTable` | Errores en la fila 1: Fecha, Producto y Cantidad; sin filas |
+| CP-94 | `uploadFileParser.test.ts` | Fila sin producto, fila con cantidad 1.5 y sin marca, fila con 31-02-2026 y cantidad -3 | `parseUploadTable` | Un error por cada dato, con su fila y columna |
+| CP-95 | `uploadFileParser.test.ts` | Una fila del 22-11-2026 y otra del 23-11-2026 | `parseUploadTable` | Error en la fila 3: fecha distinta a la del archivo |
+| CP-96 | `uploadFileParser.test.ts` | Mismos productos e instalaciones con otra fecha y otro orden; otro archivo con una cantidad distinta | `parseUploadTable` | Misma huella en los dos primeros; distinta en el tercero |
+| CP-97 | `uploadFileParser.test.ts` | Solo encabezados | `parseUploadTable` | Error "El archivo no tiene filas." |
+| CP-98 | `uploadFileParser.test.ts` | CSV con `;` en Windows-1252 con "Identificación" | `readSpreadsheet` | Lee el acento bien |
+| CP-99 | `uploadFileParser.test.ts` | .xlsx con celda de fecha y cantidad numérica | `readSpreadsheet` + `parseUploadTable` | Fecha 22-11-2026; `Visor` 4 |
+| CP-100 | `uploadFileParser.test.ts` | Archivo .txt; .xlsx dañado | `readSpreadsheet` | Error `invalidFile` |
+| CP-101 | `dataUploadService.test.ts` | Catálogo con `Nubetéc` y `Visor`; archivo con `visor`/`NUBETEC`, `Editor`/`nubetec` y `Podman`/`Red Hat` | `createUpload` | Exitosa; une `visor` y `NUBETEC` con el catálogo; crea `Red Hat` sin administración y `Editor` y `Podman` pendientes, marcados como creados por la carga; 3 filas en la foto |
+| CP-102 | `dataUploadService.test.ts` | Archivo con una fila sin producto | `createUpload` | Fallida; guarda el error (fila 3, Producto) y no crea productos ni marcas |
+| CP-103 | `dataUploadService.test.ts` | Archivo sin columna Fecha; fecha 24-11-2026 con hoy 23-11-2026; dos archivos del 23-11-2026 | `createUpload` | Error `uploadBlocked` en los tres casos; queda una sola carga |
+| CP-104 | `dataUploadService.test.ts` | Carga fallida y carga eliminada del 10-11-2026 | `createUpload` | Se puede cargar de nuevo el 10-11-2026 |
+| CP-105 | `dataUploadService.test.ts` | Última carga con `Visor` y `Editor`; archivo nuevo con `VISOR` y `Podman`/`Red Hat` | `previewUpload` | 2 productos, 2 marcas, 15 instalaciones, 1 producto nuevo, 1 marca nueva, 1 ausente, sin bloqueo |
+| CP-106 | `dataUploadService.test.ts` | Mismo contenido que una carga anterior, con otra fecha | `previewUpload` | Avisa la carga idéntica y no bloquea |
+| CP-107 | `dataUploadService.test.ts` | Fecha futura y una fila con error | `previewUpload` | Informa el bloqueo y 1 error; no guarda nada |
+| CP-108 | `dataUploadService.test.ts` | Cargas del 17-11, 28-10 y una fallida del 20-11, subidas en ese orden | `getUploads` y `getUploadMonths` | Orden 20-11, 17-11, 28-10; la fallida sin filas; filtro Exitosa + noviembre deja solo la del 17-11; meses 2026-11 y 2026-10 |
+| CP-109 | `dataUploadService.test.ts` | Sin cargas; luego 17-11 y 01-11; luego una fallida del 20-11 | `getLatestUpload` | Nada; luego la del 17-11 con 2 filas y 2 productos por clasificar; luego la fallida con su primer error y la última exitosa |
+| CP-110 | `dataUploadService.test.ts` | Carga del 17-11 y, subida después, una del 03-11 con 3 productos | `getUploadDetail` | La del 17-11 compara con la del 03-11: 2 productos, 2 marcas, 13 instalaciones, 2 nuevos y 2 ausentes |
+| CP-111 | `dataUploadService.test.ts` | Carga con 24 productos nuevos y `Visor` del catálogo | `getUploadSnapshot` | 25 en total, 20 por página, de mayor a menor; `Visor` sin íconos y los nuevos con producto y marca nuevos; la búsqueda `nube` deja solo `Visor` |
+| CP-112 | `dataUploadService.test.ts` | Carga fallida; carga 999 | `getUploadDetail` y `getUploadSnapshot` | Entrega el error de la fallida; la 999 da `notFound` |
+| CP-113 | `dataUploadService.test.ts` | Cargas del 03-11 y del 17-11 (esta crea `Podman` y `Red Hat`) | `deleteUpload` | La del 17-11 queda Eliminada, se borran `Podman` y `Red Hat`, y el reporte Marcas vuelve a la del 03-11 |
+| CP-114 | `dataUploadService.test.ts` | `Podman` creado en la carga del 03-11 y presente en la del 17-11 | `deleteUpload` | Error `uploadInUse` al eliminar la del 03-11; tras eliminar la del 17-11, sí se puede |
+| CP-115 | `dataUploadService.test.ts` | Carga fallida; carga 999 | `deleteUpload` | Errores `uploadNotDeletable` y `notFound` |

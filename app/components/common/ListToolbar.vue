@@ -2,18 +2,20 @@
 import { Search } from '@lucide/vue'
 
 defineProps<{
-  placeholder: string
-  matchCount: number
+  title?: string
+  placeholder?: string
+  matchCount?: number
   hasActiveFilters?: boolean
 }>()
 
 const emit = defineEmits<{ clearFilters: [] }>()
-const search = defineModel<string>('search', { required: true })
+const search = defineModel<string>('search', { default: '' })
 </script>
 
 <template>
   <div class="mt-3 flex items-center gap-1.5 border-y border-line px-5 py-2.5">
-    <div class="relative mr-1 w-60">
+    <span v-if="title" class="mr-2.5 text-[13px] font-semibold">{{ title }}</span>
+    <div v-if="placeholder" class="relative mr-1 w-60">
       <Search class="pointer-events-none absolute top-1/2 left-[9px] size-3.5 -translate-y-1/2 stroke-[1.8] text-text-3" />
       <input
         v-model="search"
@@ -33,8 +35,8 @@ const search = defineModel<string>('search', { required: true })
       Limpiar filtros
     </button>
     <span class="flex-1" />
-    <span v-if="search.trim()" class="text-xs text-text-3">
-      {{ formatNumber(matchCount) }} {{ matchCount === 1 ? 'coincidencia' : 'coincidencias' }}
+    <span v-if="placeholder && search.trim()" class="text-xs text-text-3">
+      {{ formatNumber(matchCount ?? 0) }} {{ matchCount === 1 ? 'coincidencia' : 'coincidencias' }}
     </span>
   </div>
 </template>

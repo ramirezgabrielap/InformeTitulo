@@ -3,6 +3,7 @@ import { ChevronDown, ChevronLeft, ChevronRight } from '@lucide/vue'
 
 const props = defineProps<{
   total: number
+  isPageSizeFixed?: boolean
 }>()
 
 const page = defineModel<number>('page', { required: true })
@@ -20,7 +21,7 @@ const pageItems = computed(() => getPageItems(page.value, pageCount.value))
   <div class="flex items-center justify-between border-t border-line px-5 py-2.5 text-xs text-text-3">
     <span>Mostrando {{ formatNumber(firstShown) }}–{{ formatNumber(lastShown) }} de {{ formatNumber(total) }}</span>
     <nav class="flex items-center gap-1" aria-label="Paginación">
-      <label class="mr-2.5 flex items-center gap-1.5">
+      <label v-if="!isPageSizeFixed" class="mr-2.5 flex items-center gap-1.5">
         Filas por página
         <span class="relative inline-flex">
           <select

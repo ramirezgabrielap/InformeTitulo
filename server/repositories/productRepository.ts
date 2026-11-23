@@ -48,3 +48,8 @@ export async function deleteProductById(id: number) {
   const prisma = await getPrisma()
   await prisma.product.delete({ where: { id } })
 }
+
+export async function listProductNames() {
+  const prisma = await getPrisma()
+  return prisma.product.findMany({ select: { id: true, name: true } })
+}

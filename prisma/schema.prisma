@@ -91,6 +91,7 @@ model DataUpload {
   installations   UploadedInstallation[]
   createdProducts Product[]
   createdBrands   Brand[]
+  errors          DataUploadError[]
   createdAt       DateTime               @default(now())
 
   @@index([dataDate])
@@ -105,4 +106,13 @@ model UploadedInstallation {
   product       Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   @@unique([dataUploadId, productId])
+}
+
+model DataUploadError {
+  id           Int        @id @default(autoincrement())
+  row          Int
+  column       String
+  problem      String
+  dataUploadId Int
+  dataUpload   DataUpload @relation(fields: [dataUploadId], references: [id], onDelete: Cascade)
 }

@@ -1,3 +1,3 @@
 <template>
-  <PageHeader title="Carga de datos" />
+  <DataUploadManager />
 </template>
