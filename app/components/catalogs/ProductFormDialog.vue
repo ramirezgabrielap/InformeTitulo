@@ -101,10 +101,10 @@ function submit() {
             <p v-if="fieldErrors.authorization" class="mt-[5px] text-[11.5px] text-danger">{{ fieldErrors.authorization }}</p>
           </div>
 
-          <div class="mb-3.5">
+          <div v-if="product" class="mb-3.5">
             <span class="mb-1.5 block text-[12.5px] font-medium text-text-2">Instalaciones</span>
             <div class="flex h-8 items-center justify-between rounded-sm border border-dashed border-[#D4D4D8] px-2.5 text-text-2 tabular-nums">
-              {{ formatNumber(product?.installations ?? 0) }}
+              {{ formatNumber(product.installations) }}
               <span class="text-[11.5px] text-text-3">Se actualiza desde la carga SCCM</span>
             </div>
           </div>
