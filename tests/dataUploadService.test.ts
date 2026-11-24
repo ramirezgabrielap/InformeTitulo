@@ -227,6 +227,18 @@ describe('deleteUpload', () => {
     expect(await prisma.product.count()).toBe(0)
   })
 
+  it('CP-118: una carga eliminada pierde toda su foto, también las filas de productos que creó otra carga', async () => {
+    await upload('03/11/2026', [['Visor', 'Nubetec', 9]])
+    const latest = await upload('17/11/2026', [['Visor', 'Nubetec', 10], ['Podman', 'Red Hat', 3]])
+
+    await deleteUpload(latest.id)
+
+    expect(await prisma.uploadedInstallation.count({ where: { dataUploadId: latest.id } })).toBe(0)
+    expect(await getUploadDetail(latest.id)).toMatchObject({ status: 'DELETED', summary: null, errors: [] })
+    expect((await getUploadSnapshot(latest.id, { page: 1, search: '' })).total).toBe(0)
+    expect(await prisma.product.findMany({ select: { name: true } })).toEqual([{ name: 'Visor' }])
+  })
+
   it('CP-115: no elimina cargas fallidas, eliminadas ni inexistentes', async () => {
     const failed = await upload('03/11/2026', [['Podman', 'Red Hat', 'x']])
 

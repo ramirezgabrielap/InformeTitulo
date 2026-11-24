@@ -145,6 +145,7 @@ export async function findCreatedItemsInOtherUploads(id: number) {
 export async function markUploadDeleted(id: number) {
   const prisma = await getPrisma()
   await prisma.$transaction([
+    prisma.uploadedInstallation.deleteMany({ where: { dataUploadId: id } }),
     prisma.product.deleteMany({ where: { createdInUploadId: id } }),
     prisma.brand.deleteMany({ where: { createdInUploadId: id, products: { none: {} } } }),
     prisma.dataUpload.update({ where: { id }, data: { status: 'DELETED' } })

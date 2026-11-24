@@ -85,6 +85,10 @@ watch(snapshotQuery, () => {
           </table>
         </template>
 
+        <AlertMessage v-else-if="detail.status === 'DELETED'" variant="info" class="mb-3.5">
+          <b class="font-semibold">Esta carga fue eliminada.</b> Sus datos ya no se usan en los reportes.
+        </AlertMessage>
+
         <template v-else-if="detail.summary">
           <dl class="grid grid-cols-[1.4fr_repeat(4,1fr)] rounded-lg border border-line">
             <div class="px-3.5 pt-2.5 pb-3">

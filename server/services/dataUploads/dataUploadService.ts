@@ -114,6 +114,7 @@ export async function getUploadDetail(id: number) {
   if (!upload) throw new ServiceError('notFound', 'La carga no existe.')
   const header = { id: upload.id, dataDate: upload.dataDate, uploadedAt: upload.uploadedAt, status: upload.status, userName: upload.user.name }
   if (upload.status === 'FAILED') return { ...header, errors: upload.errors, summary: null }
+  if (upload.status === 'DELETED') return { ...header, errors: [], summary: null }
   const [summary, previousId] = await Promise.all([summarizeUpload(id), findPreviousSucceededUploadId(upload.dataDate)])
   const missingProducts = await countMissingProducts(id, previousId)
   return { ...header, errors: [], summary: { ...summary, missingProducts } }
