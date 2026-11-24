@@ -34,5 +34,11 @@ const stats = computed<StatItem[]>(() => {
       </template>
     </PageHeader>
     <StatsStrip :items="stats" is-large />
+    <div v-if="report" class="flex flex-col gap-4 px-5 pt-3 pb-8">
+      <ReportCard title="Top 15 productos de Pago">
+        <TopPaidProductsChart :products="report.topPaidProducts" />
+      </ReportCard>
+      <ProductChangesSection :changes="report.changes" />
+    </div>
   </div>
 </template>
