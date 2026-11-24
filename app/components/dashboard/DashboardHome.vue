@@ -34,8 +34,13 @@ const tiles = computed(() => {
 
 <template>
   <div>
-    <PageHeader title="Dashboard" />
+    <PageHeader title="Dashboard">
+      <template #actions>
+        <LatestDataDateLink />
+      </template>
+    </PageHeader>
     <div class="px-5 pt-5 pb-8">
+      <WelcomeGreeting />
       <div v-if="tiles.length" class="grid grid-cols-3 gap-4">
         <AlertTile v-for="tile in tiles" :key="tile.to.path" v-bind="tile" />
       </div>

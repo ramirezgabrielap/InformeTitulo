@@ -129,3 +129,7 @@ Ejecutar: `npm test`. Cobertura de `server/services/` (meta: 60 %): `npm run tes
 | CP-121 | `dashboardService.test.ts` | Base sin productos, marcas ni especialistas | `getDashboardAlerts` | Las 3 alertas en 0 |
 | CP-122 | `dashboardService.test.ts` | Marca de pago con especialista, marca de pago sin especialista y marca gratuita sin especialista | `getDashboardAlerts` | `brandsWithoutSpecialist` = 1 (la gratuita no cuenta) |
 | CP-123 | `dashboardService.test.ts` | 3 especialistas; solo uno tiene una marca | `getDashboardAlerts` | `specialistsWithoutBrands` = 2 |
+| CP-124 | `dashboardService.test.ts` | Cargas exitosas del 21-11 y del 03-11 (subida después) y una fallida del 24-11 | `getLatestDataDate` | 21-11-2026 (la foto más nueva, no la última subida ni la fallida) |
+| CP-125 | `dashboardService.test.ts` | Sin cargas | `getLatestDataDate` | `dataDate` = `null` |
+| CP-126 | `formatRelativeDate.test.ts` | Hoy 24-11-2026; datos del 24-11 y del 23-11 | `formatRelativeDate` | "hoy" y "ayer" |
+| CP-127 | `formatRelativeDate.test.ts` | Hoy 24-11-2026; datos del 21-11-2026, 05-09-2026 y 01-10-2025 | `formatRelativeDate` | "hace 3 días", "hace 2 meses" y "el año pasado" |

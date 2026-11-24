@@ -1,6 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { PrismaClient } from '../server/generated/prisma/client'
-import { getDashboardAlerts } from '../server/services/dashboard/dashboardService'
+import { getDashboardAlerts, getLatestDataDate } from '../server/services/dashboard/dashboardService'
+import { addUploadedInstallations } from './helpers/addUploadedInstallations'
 import { createTestDatabase } from './helpers/createTestDatabase'
 
 let prisma: PrismaClient
@@ -59,5 +60,21 @@ describe('getDashboardAlerts', () => {
     await createBrand('Nubetec', 'PAID', withBrand.id)
 
     expect((await getDashboardAlerts()).specialistsWithoutBrands).toBe(2)
+  })
+})
+
+describe('getLatestDataDate', () => {
+  it('CP-124: entrega la fecha de los datos más reciente entre las cargas exitosas, no la última subida', async () => {
+    const brand = await prisma.brand.create({ data: { name: 'Nubetec', administration: 'EXTERNAL' } })
+    const product = await prisma.product.create({ data: { name: 'Visor', brandId: brand.id } })
+    await addUploadedInstallations(prisma, product.id, 5, '2026-11-21')
+    await addUploadedInstallations(prisma, product.id, 5, '2026-11-03')
+    await addUploadedInstallations(prisma, product.id, 5, '2026-11-24', 'FAILED')
+
+    expect(await getLatestDataDate()).toEqual({ dataDate: new Date('2026-11-21T00:00:00Z') })
+  })
+
+  it('CP-125: sin cargas exitosas, la fecha viene vacía', async () => {
+    expect(await getLatestDataDate()).toEqual({ dataDate: null })
   })
 })
