@@ -24,6 +24,15 @@ export async function getBrandIndicators() {
   }
 }
 
+export function isWithoutSpecialist(brand: { isFree: boolean, specialist: unknown }) {
+  return !brand.isFree && !brand.specialist
+}
+
+export async function countBrandsWithoutSpecialist() {
+  const brands = await listBrands()
+  return brands.filter(isWithoutSpecialist).length
+}
+
 export async function getAssignableBrands() {
   const brands = await listAssignableBrands()
   return brands.sort((a, b) => compareSpanish(a.name, b.name))

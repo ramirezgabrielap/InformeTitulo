@@ -19,7 +19,7 @@ const { isFormOpen, isConfirmOpen, errorMessage, isWorking, openForm: showForm, 
 const editingSpecialist = ref<SpecialistRow | null>(null)
 
 const search = ref('')
-const brandFilter = ref('')
+const brandFilter = ref(useRoute().query.brands === 'withoutBrands' ? 'withoutBrands' : '')
 const isDescending = ref(false)
 
 const stats = computed<StatItem[]>(() => {

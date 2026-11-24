@@ -20,8 +20,17 @@ export async function getSpecialistIndicators() {
     assignedBrands,
     assignableBrands: await countAssignableBrands(),
     brandsPerSpecialist: specialists.length ? assignedBrands / specialists.length : 0,
-    withoutBrands: specialists.filter(specialist => specialist.brands.length === 0).length
+    withoutBrands: specialists.filter(hasNoBrands).length
   }
+}
+
+export async function countSpecialistsWithoutBrands() {
+  const specialists = await listSpecialists()
+  return specialists.filter(hasNoBrands).length
+}
+
+function hasNoBrands(specialist: { brands: unknown[] }) {
+  return specialist.brands.length === 0
 }
 
 export async function createSpecialist({ brandIds, ...data }: SpecialistInput) {

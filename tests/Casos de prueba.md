@@ -126,4 +126,6 @@ Ejecutar: `npm test`. Cobertura de `server/services/` (meta: 60 %): `npm run tes
 | CP-118 | `dataUploadService.test.ts` | `Visor` en las cargas del 03-11 y del 17-11; la del 17-11 crea `Podman` y se elimina | `deleteUpload`, `getUploadDetail` y `getUploadSnapshot` | La foto de la carga eliminada queda vacía (también la fila de `Visor`); el detalle viene sin resumen; `Visor` sigue en el catálogo |
 | CP-119 | `dataUploadService.test.ts` | Carga del 10-11; luego 21-11 y 03-11 (subida al final); luego se elimina la del 03-11 | `getLatestUpload` | Primero la del 10-11 es vigente y último procesado a la vez; luego vigente 21-11 y último procesado 03-11, más antigua; al eliminarla, el último procesado vuelve a ser la del 21-11, que es la vigente |
 | CP-120 | `dashboardService.test.ts` | 4 productos: uno clasificado, uno sin tipo de pago ni autorización, uno sin autorización y uno sin tipo de pago | `getDashboardAlerts` | `pendingProducts` = 3 |
-| CP-121 | `dashboardService.test.ts` | Catálogo sin productos | `getDashboardAlerts` | `pendingProducts` = 0 |
+| CP-121 | `dashboardService.test.ts` | Base sin productos, marcas ni especialistas | `getDashboardAlerts` | Las 3 alertas en 0 |
+| CP-122 | `dashboardService.test.ts` | Marca de pago con especialista, marca de pago sin especialista y marca gratuita sin especialista | `getDashboardAlerts` | `brandsWithoutSpecialist` = 1 (la gratuita no cuenta) |
+| CP-123 | `dashboardService.test.ts` | 3 especialistas; solo uno tiene una marca | `getDashboardAlerts` | `specialistsWithoutBrands` = 2 |

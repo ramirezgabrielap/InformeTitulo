@@ -24,7 +24,7 @@ const logoVersion = ref(Date.now())
 
 const search = ref('')
 const administrationFilter = ref('')
-const specialistFilter = ref('')
+const specialistFilter = ref(useRoute().query.specialist === WITHOUT_SPECIALIST ? WITHOUT_SPECIALIST : '')
 const isDescending = ref(false)
 
 const stats = computed<StatItem[]>(() => {

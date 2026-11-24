@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Package } from '@lucide/vue'
+import { CircleCheck, Package, TagX, UserX } from '@lucide/vue'
 
 const { data: alerts } = useFetch('/api/dashboard/alerts')
 
@@ -7,6 +7,20 @@ const tiles = computed(() => {
   const values = alerts.value
   if (!values) return []
   return [
+    {
+      icon: UserX,
+      count: values.brandsWithoutSpecialist,
+      label: 'Marcas sin especialista',
+      action: 'Asignar',
+      to: { path: '/catalogs/brands', query: { specialist: 'none' } }
+    },
+    {
+      icon: TagX,
+      count: values.specialistsWithoutBrands,
+      label: values.specialistsWithoutBrands === 1 ? 'Especialista sin marcas asignadas' : 'Especialistas sin marcas asignadas',
+      action: 'Asignar',
+      to: { path: '/catalogs/specialists', query: { brands: 'withoutBrands' } }
+    },
     {
       icon: Package,
       count: values.pendingProducts,
@@ -23,7 +37,11 @@ const tiles = computed(() => {
     <PageHeader title="Dashboard" />
     <div class="px-5 pt-5 pb-8">
       <div v-if="tiles.length" class="grid grid-cols-3 gap-4">
-        <AlertTile v-for="tile in tiles" :key="tile.label" v-bind="tile" />
+        <AlertTile v-for="tile in tiles" :key="tile.to.path" v-bind="tile" />
+      </div>
+      <div v-else-if="alerts" class="flex items-center gap-2 rounded-lg border border-line px-4 py-3.5 text-[13px] text-text-2">
+        <CircleCheck class="size-4 text-blue" :stroke-width="1.8" />
+        Todo al día
       </div>
     </div>
   </div>

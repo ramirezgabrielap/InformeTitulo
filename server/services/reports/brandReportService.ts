@@ -1,6 +1,7 @@
 import { listBrands } from '../../repositories/brandRepository'
 import { findLatestSucceededUploadId } from '../../repositories/dataUploadRepository'
 import { sumInstallationsByBrand } from '../../repositories/uploadedInstallationRepository'
+import { isWithoutSpecialist } from '../brands/brandService'
 import { compareSpanish } from '../compareSpanish'
 
 const TOP_BRANDS = 10
@@ -27,7 +28,7 @@ export async function getBrandReport() {
     licensing: managedBrands.filter(brand => brand.administration === 'LICENSING').length,
     external: managedBrands.filter(brand => brand.administration === 'EXTERNAL').length,
     free: brands.length - managedBrands.length,
-    withoutSpecialist: managedBrands.filter(brand => !brand.specialist).length,
+    withoutSpecialist: brands.filter(isWithoutSpecialist).length,
     topPaidBrands
   }
 }

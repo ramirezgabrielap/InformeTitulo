@@ -19,6 +19,11 @@ afterAll(async () => {
   await prisma.$disconnect()
 })
 
+async function createBrand(name: string, paymentType: 'FREE' | 'PAID', specialistId?: number) {
+  const brand = await prisma.brand.create({ data: { name, administration: 'EXTERNAL', specialistId } })
+  await prisma.product.create({ data: { name: `${name} producto`, brandId: brand.id, paymentType, authorization: 'AUTHORIZED' } })
+}
+
 describe('getDashboardAlerts', () => {
   it('CP-120: cuenta como pendientes los productos sin tipo de pago o sin autorización', async () => {
     const brand = await prisma.brand.create({ data: { name: 'Nubetec', administration: 'EXTERNAL' } })
@@ -31,10 +36,28 @@ describe('getDashboardAlerts', () => {
       ]
     })
 
-    expect(await getDashboardAlerts()).toEqual({ pendingProducts: 3 })
+    expect((await getDashboardAlerts()).pendingProducts).toBe(3)
   })
 
-  it('CP-121: sin productos, no hay pendientes', async () => {
-    expect(await getDashboardAlerts()).toEqual({ pendingProducts: 0 })
+  it('CP-121: sin datos, todas las alertas quedan en 0', async () => {
+    expect(await getDashboardAlerts()).toEqual({ brandsWithoutSpecialist: 0, specialistsWithoutBrands: 0, pendingProducts: 0 })
+  })
+
+  it('CP-122: marcas sin especialista cuenta solo las no gratuitas', async () => {
+    const specialist = await prisma.specialist.create({ data: { name: 'Ana', lastName: 'Soto', email: 'ana@test.cl' } })
+    await createBrand('Con especialista', 'PAID', specialist.id)
+    await createBrand('De pago sin especialista', 'PAID')
+    await createBrand('Gratuita', 'FREE')
+
+    expect((await getDashboardAlerts()).brandsWithoutSpecialist).toBe(1)
+  })
+
+  it('CP-123: especialistas sin marcas cuenta los que no tienen ninguna marca asignada', async () => {
+    const withBrand = await prisma.specialist.create({ data: { name: 'Ana', lastName: 'Soto', email: 'ana@test.cl' } })
+    await prisma.specialist.create({ data: { name: 'Luis', lastName: 'Rojas', email: 'luis@test.cl' } })
+    await prisma.specialist.create({ data: { name: 'Eva', lastName: 'Díaz', email: 'eva@test.cl' } })
+    await createBrand('Nubetec', 'PAID', withBrand.id)
+
+    expect((await getDashboardAlerts()).specialistsWithoutBrands).toBe(2)
   })
 })
