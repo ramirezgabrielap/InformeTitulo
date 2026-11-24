@@ -40,13 +40,17 @@ export async function findLatestSucceededUpload() {
   return prisma.dataUpload.findFirst({ where: { status: 'SUCCEEDED' }, orderBy: LATEST_FIRST, select: { id: true, dataDate: true } })
 }
 
-export async function findPreviousSucceededUploadId(dataDate: Date) {
+export async function findPreviousSucceededUpload(dataDate: Date) {
   const prisma = await getPrisma()
-  const upload = await prisma.dataUpload.findFirst({
+  return prisma.dataUpload.findFirst({
     where: { status: 'SUCCEEDED', dataDate: { lt: dataDate } },
     orderBy: LATEST_FIRST,
-    select: { id: true }
+    select: { id: true, dataDate: true }
   })
+}
+
+export async function findPreviousSucceededUploadId(dataDate: Date) {
+  const upload = await findPreviousSucceededUpload(dataDate)
   return upload?.id ?? null
 }
 

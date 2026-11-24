@@ -133,3 +133,10 @@ Ejecutar: `npm test`. Cobertura de `server/services/` (meta: 60 %): `npm run tes
 | CP-125 | `dashboardService.test.ts` | Sin cargas | `getLatestDataDate` | `dataDate` = `null` |
 | CP-126 | `formatRelativeDate.test.ts` | Hoy 24-11-2026; datos del 24-11 y del 23-11 | `formatRelativeDate` | "hoy" y "ayer" |
 | CP-127 | `formatRelativeDate.test.ts` | Hoy 24-11-2026; datos del 21-11-2026, 05-09-2026 y 01-10-2025 | `formatRelativeDate` | "hace 3 días", "hace 2 meses" y "el año pasado" |
+| CP-128 | `productReportService.test.ts` | Sin cargas | `getProductReport` | Fechas `null`, totales en 0, Top 15 vacío y `changes` = `null` |
+| CP-129 | `productReportService.test.ts` | Última foto (17-11) con un Pago autorizado (100), un Free (50), un Pago sin autorización (30) y uno sin tipo de pago (20); carga anterior y una eliminada más nueva | `getProductReport` | Productos 4 / 1 de Pago; instalaciones 200 / 100 de Pago (los pendientes no cuentan como Pago; la eliminada no se usa) |
+| CP-130 | `productReportService.test.ts` | 17 productos de Pago (10 a 170 instalaciones) y un Free con 5.000 | `getProductReport` | Top 15 solo de Pago, de mayor a menor: primero "Producto 17" (Nubetec, 170), último "Producto 3" |
+| CP-131 | `productReportService.test.ts` | Una sola carga exitosa | `getProductReport` | `previousDate` y `changes` = `null` (tablas vacías con aviso) |
+| CP-132 | `productReportService.test.ts` | Cargas 03-11 y 17-11: suben 100→500 y 100→110, nuevo 300, baja 100→90, ausente 400, iguales 800 y 50 | `getProductReport` | Al alza: Sube mucho, Nuevo (0→300), Sube poco; A la baja: Ausente (400→0), Baja poco; Sin cambios: Igual grande, Igual chico |
+| CP-133 | `productReportService.test.ts` | 12 productos de Pago al alza y un Free al alza | `getProductReport` | Al alza: 10 filas, total 12 (el Free no cuenta), primero "Sube 12" |
+| CP-134 | `productReportService.test.ts` | Cargas exitosas 01-11 y 17-11 y una eliminada del 10-11 | `getProductReport` | La anterior es la del 01-11; el producto queda Sin cambios |

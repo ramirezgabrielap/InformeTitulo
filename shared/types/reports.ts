@@ -6,6 +6,24 @@ export interface TopPaidBrand {
   installations: number
 }
 
+export interface TopPaidProduct {
+  name: string
+  brand: string
+  installations: number
+}
+
+export interface ProductChange {
+  name: string
+  brand: string
+  previous: number
+  current: number
+}
+
+export interface ProductChangeGroup {
+  rows: ProductChange[]
+  total: number
+}
+
 export interface SpecialistLoad {
   name: string
   lastName: string

@@ -20,6 +20,22 @@ export async function sumInstallationsByBrand(dataUploadId: number | null, produ
   return totals
 }
 
+export async function countUploadedProducts(dataUploadId: number | null, product: Prisma.ProductWhereInput = {}) {
+  if (dataUploadId === null) return 0
+  const prisma = await getPrisma()
+  return prisma.uploadedInstallation.count({ where: { dataUploadId, product } })
+}
+
+export async function listUploadedProducts(dataUploadId: number | null, product: Prisma.ProductWhereInput = {}) {
+  if (dataUploadId === null) return []
+  const prisma = await getPrisma()
+  const rows = await prisma.uploadedInstallation.findMany({
+    where: { dataUploadId, product },
+    select: { installations: true, product: { select: { id: true, name: true, brand: { select: { name: true } } } } }
+  })
+  return rows.map(({ installations, product }) => ({ id: product.id, name: product.name, brand: product.brand.name, installations }))
+}
+
 export async function findInstallationsByProduct(dataUploadId: number | null, productIds: number[]) {
   if (dataUploadId === null) return new Map<number, number>()
   const prisma = await getPrisma()
