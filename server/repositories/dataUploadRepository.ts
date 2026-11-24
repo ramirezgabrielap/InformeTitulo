@@ -60,9 +60,13 @@ export async function findSucceededUploadByHash(fileHash: string) {
   return prisma.dataUpload.findFirst({ where: { status: 'SUCCEEDED', fileHash }, orderBy: LATEST_FIRST, select: { id: true, dataDate: true } })
 }
 
-export async function findLatestVisibleUpload() {
+export async function findLastProcessedUpload() {
   const prisma = await getPrisma()
-  return prisma.dataUpload.findFirst({ where: { status: { not: 'DELETED' } }, orderBy: LATEST_FIRST, select: { id: true } })
+  return prisma.dataUpload.findFirst({
+    where: { status: { not: 'DELETED' } },
+    orderBy: [{ uploadedAt: 'desc' }, { id: 'desc' }],
+    select: { id: true }
+  })
 }
 
 export async function listUploadsPage(where: Prisma.DataUploadWhereInput, skip: number, take: number) {

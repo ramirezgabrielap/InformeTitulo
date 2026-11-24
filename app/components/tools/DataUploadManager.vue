@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Upload } from '@lucide/vue'
-import type { LatestUpload, UploadDetail, UploadListRow } from '#shared/types/dataUploads'
+import type { LatestUploads, UploadDetail, UploadListRow } from '#shared/types/dataUploads'
 import { formatDataDate, formatUploadNumber } from '#shared/utils/formatUploadNumber'
 
 const STATUS_OPTIONS = toOptions(UPLOAD_STATUS_LABELS)
@@ -19,7 +19,7 @@ const query = computed(() => ({
   month: monthFilter.value || undefined
 }))
 
-const { data: latest, refresh: refreshLatest } = useFetch<LatestUpload | null>('/api/tools/data-uploads/latest')
+const { data: latest, refresh: refreshLatest } = useFetch<LatestUploads | null>('/api/tools/data-uploads/latest')
 const { data: months, refresh: refreshMonths } = useFetch<string[]>('/api/tools/data-uploads/months', { default: () => [] })
 const { data: uploads, refresh: refreshUploads } = useFetch<{ rows: UploadListRow[], total: number }>(
   '/api/tools/data-uploads', { query, default: () => ({ rows: [], total: 0 }) })
@@ -95,7 +95,7 @@ function deleteUpload() {
         </Button>
       </template>
     </PageHeader>
-    <LatestUploadCard :upload="latest ?? null" @view="openDetail" />
+    <LatestUploadCard :uploads="latest ?? null" @view="openDetail" />
     <ListToolbar title="Historial de cargas" :has-active-filters="hasActiveFilters" @clear-filters="statusFilter = ''; monthFilter = ''">
       <FilterSelect v-model="statusFilter" label="Estado" :options="STATUS_OPTIONS" />
       <FilterSelect v-model="monthFilter" label="Mes" :options="monthOptions" />

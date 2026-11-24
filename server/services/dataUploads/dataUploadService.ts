@@ -4,7 +4,7 @@ import { formatDataDate, formatUploadNumber } from '../../../shared/utils/format
 import { listBrandNames } from '../../repositories/brandRepository'
 import {
   findCreatedItemsInOtherUploads, findLatestSucceededUpload, findLatestSucceededUploadId,
-  findLatestVisibleUpload, findPreviousSucceededUploadId, findSucceededUploadByDate, findSucceededUploadByHash,
+  findLastProcessedUpload, findPreviousSucceededUploadId, findSucceededUploadByDate, findSucceededUploadByHash,
   findUploadById, insertFailedUpload, insertSucceededUpload, listUploadMonths, listUploadsPage, markUploadDeleted
 } from '../../repositories/dataUploadRepository'
 import { listProductNames } from '../../repositories/productRepository'
@@ -92,21 +92,32 @@ export async function getUploadMonths() {
 }
 
 export async function getLatestUpload() {
-  const latest = await findLatestVisibleUpload()
-  if (!latest) return null
-  const upload = await findUploadById(latest.id)
+  const [lastProcessed, current] = await Promise.all([findLastProcessedUpload(), findLatestSucceededUpload()])
+  if (!lastProcessed) return null
+  const upload = await findUploadById(lastProcessed.id)
   if (!upload) return null
   const header = { id: upload.id, dataDate: upload.dataDate, uploadedAt: upload.uploadedAt, status: upload.status, userName: upload.user.name }
+  const currentSummary = current ? await summarizeUpload(current.id) : null
+  const currentUpload = current && currentSummary
+    ? { id: current.id, dataDate: current.dataDate, rows: currentSummary.products, pendingNewProducts: currentSummary.pendingNewProducts }
+    : null
   if (upload.status === 'FAILED') {
     return {
-      ...header,
-      errorCount: upload.errors.length,
-      firstError: upload.errors[0] ?? null,
-      lastSucceeded: await findLatestSucceededUpload()
+      current: currentUpload,
+      lastProcessed: { ...header, isCurrent: false, isOlderThanCurrent: false, errorCount: upload.errors.length }
     }
   }
-  const summary = await summarizeUpload(upload.id)
-  return { ...header, rows: summary.products, pendingNewProducts: summary.pendingNewProducts }
+  const summary = upload.id === current?.id ? currentSummary! : await summarizeUpload(upload.id)
+  return {
+    current: currentUpload,
+    lastProcessed: {
+      ...header,
+      isCurrent: upload.id === current?.id,
+      isOlderThanCurrent: !!current && upload.dataDate < current.dataDate,
+      rows: summary.products,
+      pendingNewProducts: summary.pendingNewProducts
+    }
+  }
 }
 
 export async function getUploadDetail(id: number) {

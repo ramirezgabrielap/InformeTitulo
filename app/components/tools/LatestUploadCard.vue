@@ -1,68 +1,103 @@
 <script setup lang="ts">
-import { TriangleAlert } from '@lucide/vue'
-import type { LatestUpload } from '#shared/types/dataUploads'
+import { Check, TriangleAlert } from '@lucide/vue'
+import type { LatestUploads } from '#shared/types/dataUploads'
 import { formatDataDate, formatUploadNumber } from '#shared/utils/formatUploadNumber'
 
 defineProps<{
-  upload: LatestUpload | null
+  uploads: LatestUploads | null
 }>()
 
 const emit = defineEmits<{ view: [id: number] }>()
+
+function formatPending(count: number) {
+  return count ? `${formatNumber(count)} por clasificar` : '0'
+}
 </script>
 
 <template>
   <div class="px-5 pt-5 pb-1">
-    <div v-if="!upload" class="rounded-lg border border-line px-[18px] py-4 text-text-3">
+    <div v-if="!uploads" class="rounded-lg border border-line px-[18px] py-4 text-text-3">
       Aún no hay cargas. Usa <b class="font-medium text-text-2">Nueva carga</b> para subir el primer archivo de SCCM.
     </div>
-    <div v-else class="grid grid-cols-[240px_minmax(0,1fr)] rounded-lg border border-line">
-      <div class="border-r border-line px-[18px] pt-3.5 pb-4">
-        <div class="text-xs font-medium text-text-3">Última carga</div>
-        <div class="mt-0.5 text-[22px] leading-tight font-semibold tracking-[-0.5px] tabular-nums">
-          {{ formatDataDate(upload.dataDate) }}
-        </div>
-        <div class="mt-2 flex items-center gap-2 text-xs">
-          <UploadStatusBadge :status="upload.status" />
-          <span class="font-mono text-text-3">{{ formatUploadNumber(upload.id) }}</span>
-        </div>
-      </div>
-
-      <div v-if="upload.status === 'FAILED'" class="flex min-w-0 flex-col justify-center">
-        <div class="mx-[18px] mt-3.5 flex items-start gap-[9px] rounded-sm bg-[#FEF1E7] px-3 py-[9px] text-[12.5px] text-danger">
-          <TriangleAlert class="mt-px size-[15px] flex-none stroke-[1.8] text-orange" />
-          <div>
-            <b class="font-semibold">La carga falló.</b>
-            {{ upload.errorCount }} {{ upload.errorCount === 1 ? 'error' : 'errores' }}<template v-if="upload.firstError">;
-              el primero, en la fila {{ upload.firstError.row }} ({{ upload.firstError.column }}): {{ upload.firstError.problem }}</template>
+    <div v-else class="grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] rounded-lg border border-line">
+      <section class="px-[18px] pt-3.5 pb-4" aria-label="Datos vigentes">
+        <h2 class="text-xs font-medium text-text-3">Datos vigentes</h2>
+        <template v-if="uploads.current">
+          <div class="mt-1.5 text-[22px] leading-tight font-semibold tracking-[-0.5px] tabular-nums">
+            {{ formatDataDate(uploads.current.dataDate) }}
           </div>
-        </div>
-        <div class="px-[18px] pt-2.5 pb-3.5 text-[12.5px] text-text-2">
-          <template v-if="upload.lastSucceeded">
-            Los reportes siguen usando la última carga exitosa:
-            <b class="font-semibold text-text">{{ formatUploadNumber(upload.lastSucceeded.id) }}</b>
-            del <b class="font-semibold text-text">{{ formatDataDate(upload.lastSucceeded.dataDate) }}</b>.
-          </template>
-          <template v-else>Todavía no hay una carga exitosa para los reportes.</template>
-          <button type="button" class="ml-1.5 text-blue hover:underline" @click="emit('view', upload.id)">Ver errores</button>
-        </div>
-      </div>
+          <div class="mt-2 flex items-center gap-2 text-xs">
+            <UploadStatusBadge status="SUCCEEDED" />
+            <span class="font-mono text-text-3">{{ formatUploadNumber(uploads.current.id) }}</span>
+          </div>
+          <dl class="mt-3 flex gap-6">
+            <div>
+              <dt class="text-xs text-text-3">Filas</dt>
+              <dd class="mt-0.5 text-[13px] font-medium tabular-nums">{{ formatNumber(uploads.current.rows) }}</dd>
+            </div>
+            <div>
+              <dt class="text-xs text-text-3">Productos nuevos en esta carga</dt>
+              <dd class="mt-0.5 text-[13px] font-medium tabular-nums" :class="{ 'text-danger': uploads.current.pendingNewProducts }">
+                {{ formatPending(uploads.current.pendingNewProducts) }}
+              </dd>
+            </div>
+          </dl>
+        </template>
+        <p v-else class="mt-2 text-[12.5px] text-text-2">Todavía no hay una carga exitosa.</p>
+      </section>
 
-      <dl v-else class="grid grid-cols-3">
-        <div class="px-[18px] pt-3.5 pb-4">
-          <dt class="text-xs font-medium text-text-3">Cargada por</dt>
-          <dd class="mt-1.5 truncate text-[13px] font-medium">{{ upload.userName }}</dd>
-        </div>
-        <div class="border-l border-line px-[18px] pt-3.5 pb-4">
-          <dt class="text-xs font-medium text-text-3">Filas importadas</dt>
-          <dd class="mt-1.5 text-[13px] font-medium tabular-nums">{{ formatNumber(upload.rows ?? 0) }}</dd>
-        </div>
-        <div class="border-l border-line px-[18px] pt-3.5 pb-4">
-          <dt class="text-xs font-medium text-text-3">Productos nuevos</dt>
-          <dd class="mt-1.5 text-[13px] font-medium tabular-nums" :class="{ 'text-danger': upload.pendingNewProducts }">
-            {{ upload.pendingNewProducts ? `${formatNumber(upload.pendingNewProducts)} por clasificar` : '0' }}
-          </dd>
-        </div>
-      </dl>
+      <section class="min-w-0 border-l border-line px-[18px] pt-3.5 pb-4" aria-label="Último archivo procesado">
+        <h2 class="text-xs font-medium text-text-3">Último archivo procesado</h2>
+        <p class="mt-px truncate text-[11.5px] text-text-3">
+          Subido el {{ formatDateTime(uploads.lastProcessed.uploadedAt) }} · {{ uploads.lastProcessed.userName }}
+        </p>
+
+        <p v-if="uploads.lastProcessed.isCurrent" class="mt-3 flex items-start gap-1.5 text-[12.5px] text-text-2">
+          <Check class="mt-px size-3.5 flex-none stroke-[2.2] text-blue" />
+          Es la misma carga de los datos vigentes ({{ formatUploadNumber(uploads.lastProcessed.id) }}).
+        </p>
+
+        <template v-else>
+          <div class="mt-1.5 text-base leading-tight font-semibold tracking-[-0.3px] tabular-nums">
+            {{ formatDataDate(uploads.lastProcessed.dataDate) }}
+          </div>
+          <div class="mt-1.5 flex items-center gap-2 text-xs">
+            <UploadStatusBadge :status="uploads.lastProcessed.status" />
+            <span class="font-mono text-text-3">{{ formatUploadNumber(uploads.lastProcessed.id) }}</span>
+          </div>
+
+          <div
+            v-if="uploads.lastProcessed.status === 'FAILED'"
+            class="mt-3 flex items-start gap-[9px] rounded-sm bg-[#FEF1E7] px-3 py-[9px] text-[12.5px] text-danger"
+          >
+            <TriangleAlert class="mt-px size-[15px] flex-none stroke-[1.8] text-orange" />
+            <div>
+              <b class="font-semibold">La carga falló.</b>
+              {{ uploads.lastProcessed.errorCount }} {{ uploads.lastProcessed.errorCount === 1 ? 'error' : 'errores' }}; no se importó ningún dato.
+              <button type="button" class="ml-1 text-blue hover:underline" @click="emit('view', uploads.lastProcessed.id)">Ver errores</button>
+            </div>
+          </div>
+
+          <template v-else>
+            <dl class="mt-3 flex gap-6">
+              <div>
+                <dt class="text-xs text-text-3">Filas</dt>
+                <dd class="mt-0.5 text-[13px] font-medium tabular-nums">{{ formatNumber(uploads.lastProcessed.rows ?? 0) }}</dd>
+              </div>
+              <div>
+                <dt class="text-xs text-text-3">Productos nuevos</dt>
+                <dd class="mt-0.5 text-[13px] font-medium tabular-nums" :class="{ 'text-danger': uploads.lastProcessed.pendingNewProducts }">
+                  {{ formatPending(uploads.lastProcessed.pendingNewProducts ?? 0) }}
+                </dd>
+              </div>
+            </dl>
+            <p v-if="uploads.lastProcessed.isOlderThanCurrent" class="mt-2.5 text-[12.5px] text-text-2">
+              Es más antiguo que los datos vigentes.
+              <button type="button" class="ml-1 text-blue hover:underline" @click="emit('view', uploads.lastProcessed.id)">Ver detalle</button>
+            </p>
+          </template>
+        </template>
+      </section>
     </div>
   </div>
 </template>

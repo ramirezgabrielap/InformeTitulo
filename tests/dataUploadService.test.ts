@@ -151,14 +151,32 @@ describe('historial', () => {
     const november = await upload('17/11/2026', [['Visor', 'Nubetec', 10], ['Podman', 'Red Hat', 3]])
     await upload('01/11/2026', [['Visor', 'Nubetec', 9]])
 
-    expect(await getLatestUpload()).toMatchObject({ id: november.id, status: 'SUCCEEDED', rows: 2, pendingNewProducts: 2 })
+    expect(await getLatestUpload()).toMatchObject({
+      current: { id: november.id, rows: 2, pendingNewProducts: 2 },
+      lastProcessed: { status: 'SUCCEEDED', isCurrent: false, isOlderThanCurrent: true, rows: 1, pendingNewProducts: 0 }
+    })
 
     const failed = await upload('20/11/2026', [['Visor', 'Nubetec', 'x']])
     expect(await getLatestUpload()).toMatchObject({
-      id: failed.id, status: 'FAILED', errorCount: 1,
-      firstError: { row: 2, column: 'Instalaciones' },
-      lastSucceeded: { id: november.id }
+      current: { id: november.id },
+      lastProcessed: { id: failed.id, status: 'FAILED', errorCount: 1, isCurrent: false }
     })
+  })
+
+  it('CP-119: el último archivo procesado es el más reciente en subirse; si es el vigente, se marca como tal', async () => {
+    const first = await upload('10/11/2026', [['Visor', 'Nubetec', 9]])
+    expect(await getLatestUpload()).toMatchObject({
+      current: { id: first.id }, lastProcessed: { id: first.id, isCurrent: true, isOlderThanCurrent: false }
+    })
+
+    const newest = await upload('21/11/2026', [['Visor', 'Nubetec', 10]])
+    const older = await upload('03/11/2026', [['Visor', 'Nubetec', 8]])
+    expect(await getLatestUpload()).toMatchObject({
+      current: { id: newest.id }, lastProcessed: { id: older.id, isCurrent: false, isOlderThanCurrent: true }
+    })
+
+    await deleteUpload(older.id)
+    expect(await getLatestUpload()).toMatchObject({ lastProcessed: { id: newest.id, isCurrent: true } })
   })
 })
 

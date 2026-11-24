@@ -18,12 +18,24 @@ export interface UploadListRow extends UploadHeader {
   rows: number | null
 }
 
-export type LatestUpload = UploadHeader & {
+export interface CurrentUpload {
+  id: number
+  dataDate: string
+  rows: number
+  pendingNewProducts: number
+}
+
+export interface ProcessedUpload extends UploadHeader {
+  isCurrent: boolean
+  isOlderThanCurrent: boolean
   rows?: number
   pendingNewProducts?: number
   errorCount?: number
-  firstError?: UploadRowError | null
-  lastSucceeded?: { id: number, dataDate: string } | null
+}
+
+export interface LatestUploads {
+  current: CurrentUpload | null
+  lastProcessed: ProcessedUpload
 }
 
 export interface UploadPreview {
