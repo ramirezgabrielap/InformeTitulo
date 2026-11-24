@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CirclePlus, Search, TriangleAlert } from '@lucide/vue'
+import { Search, TriangleAlert } from '@lucide/vue'
 import { refDebounced } from '@vueuse/core'
 import { DialogDescription } from 'reka-ui'
 import type { SnapshotRow, UploadDetail } from '#shared/types/dataUploads'
@@ -122,17 +122,13 @@ watch(snapshotQuery, () => {
                 class="h-7 w-full rounded-sm border border-transparent bg-[#F4F4F5] pr-2.5 pl-[29px] text-[13px] outline-none placeholder:text-text-3 focus:border-blue focus:bg-surface focus:ring-3 focus:ring-blue/15"
               >
             </div>
-            <span class="flex-1" />
-            <span class="flex items-center gap-1 text-xs text-text-3">
-              <CirclePlus class="size-3.5 text-blue" /> Creado por esta carga
-            </span>
           </div>
 
-          <table class="w-full border-separate border-spacing-0 overflow-hidden rounded-lg border border-line text-left">
+          <table class="w-full table-fixed border-separate border-spacing-0 overflow-hidden rounded-lg border border-line text-left">
             <thead>
               <tr class="h-[34px] text-xs text-text-3">
                 <th class="border-b border-line pl-3.5 font-medium">Producto</th>
-                <th class="w-[220px] border-b border-line font-medium">Marca</th>
+                <th class="w-[250px] border-b border-line font-medium">Marca</th>
                 <th class="w-[110px] border-b border-line pr-3.5 text-right font-medium">Instalaciones</th>
               </tr>
             </thead>
@@ -141,17 +137,11 @@ watch(snapshotQuery, () => {
                 <td colspan="3" class="h-16 text-center text-text-3">Ningún producto coincide con la búsqueda.</td>
               </tr>
               <tr v-for="row in snapshot.rows" :key="row.productId" class="h-9">
-                <td class="border-b border-line-soft pl-3.5 font-medium">
-                  <span class="inline-flex items-center gap-1.5">
-                    {{ row.product }}
-                    <CirclePlus v-if="row.isNewProduct" class="size-3.5 text-blue" aria-label="Producto creado por esta carga" />
-                  </span>
+                <td class="border-b border-line-soft py-1.5 pr-4 pl-3.5 font-medium wrap-anywhere">
+                  {{ row.product }}<NewItemBadge v-if="row.isNewProduct" label="Nuevo" class="ml-1.5" />
                 </td>
-                <td class="border-b border-line-soft">
-                  <span class="inline-flex items-center gap-1.5">
-                    {{ row.brand }}
-                    <CirclePlus v-if="row.isNewBrand" class="size-3.5 text-blue" aria-label="Marca creada por esta carga" />
-                  </span>
+                <td class="border-b border-line-soft py-1.5 pr-2 wrap-anywhere">
+                  {{ row.brand }}<NewItemBadge v-if="row.isNewBrand" label="Nueva" class="ml-1.5" />
                 </td>
                 <td class="border-b border-line-soft pr-3.5 text-right tabular-nums">{{ formatNumber(row.installations) }}</td>
               </tr>
