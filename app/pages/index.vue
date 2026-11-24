@@ -1,3 +1,3 @@
 <template>
-  <PageHeader title="Dashboard" />
+  <DashboardHome />
 </template>

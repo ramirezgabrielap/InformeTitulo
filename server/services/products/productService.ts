@@ -33,6 +33,10 @@ export async function getProductIndicators() {
   return { products, paid, authorized, unauthorized, installations, paidInstallations }
 }
 
+export function countPendingProducts() {
+  return countProducts(PENDING)
+}
+
 export async function createProduct(input: ProductInput) {
   await ensureNameIsFree(input.name)
   await ensureBrandExists(input.brandId)

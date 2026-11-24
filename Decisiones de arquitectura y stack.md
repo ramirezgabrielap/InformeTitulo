@@ -251,6 +251,11 @@ Resumen de lo acordado al definir el stack tecnológico. Documento completo con 
   - **API:** `GET /api/reports/specialists` → `getSpecialistReport()` (`server/services/reports/specialistReportService.ts`). Por especialista entrega nombre, correo, cantidad de marcas e instalaciones de Pago de esas marcas. También entrega los especialistas sin marcas, el total de marcas asignadas y el total de instalaciones de Pago.
   - **Reglas:** reutiliza `getSpecialists()`, que ya ordena por nombre en español, y `sumInstallationsByBrand()`. Ordena de más a menos marcas; en un empate se mantiene el orden por nombre.
   - **Pantalla:** `SpecialistsReport` arma la página con `StatsStrip`, `SpecialistLoadChart` (barras pareadas: marcas asignadas en azul e instalaciones "Pago" en azul oscuro, cada columna con su escala) y `SpecialistsDetailTable`. `SpecialistName` (avatar con iniciales y la etiqueta "Sin marcas") se usará también en Gestión.
+- **Dashboard: alerta "Productos pendientes de clasificación" (24-11-2026):** primera pieza real del Dashboard. Diseño en `../Diseño/specs/spec-dashboard.md` §3.1.
+  - **API:** `GET /api/dashboard/alerts` → `getDashboardAlerts()` (`server/services/dashboard/dashboardService.ts`). Por ahora entrega `pendingProducts`; las otras alertas se suman a esta misma respuesta.
+  - **Reglas:** la regla de "pendiente" sigue en un solo lugar: `countPendingProducts()` de `productService.ts` (le falta el tipo de pago o la autorización), la misma que usa el filtro Clasificación del mantenedor.
+  - **Pantalla:** `DashboardHome` pide las alertas y arma las cajas con `AlertTile` (toda la caja es un link), en una grilla fija de 3 columnas; la cifra va al lado del ícono (ajuste de diseño del 24-11-2026). Una alerta en 0 se oculta. La caja lleva a `/catalogs/products?classification=pending`, y `ProductsCatalog` parte con el filtro Clasificación = Pendiente de clasificación (se ve activo y aparece Limpiar filtros).
+  - **Pendiente:** la tarjeta "Todo al día" se agrega cuando estén las 3 alertas; mostrarla antes diría que no hay nada pendiente sin revisar marcas ni especialistas. Pruebas CP-120 y CP-121.
 
 ## Pendientes técnicos
 - ~~Definir la implementación del login con el sistema de autenticación de NestJS.~~ Resuelto el 19-11-2026: sesión con cookie con nuxt-auth-utils (ver Contexto de uso).
