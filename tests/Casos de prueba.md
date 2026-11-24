@@ -98,7 +98,7 @@ Ejecutar: `npm test`. Cobertura de `server/services/` (meta: 60 %): `npm run tes
 | CP-90 | `brandReportService.test.ts` | `Nubetec` con Pago 300 el 17-11, 900 el 01-11 y 50 en una carga eliminada del 25-11 | `getBrandReport` | Top: `Nubetec` 300 |
 | CP-91 | `uploadFileParser.test.ts` | Encabezados `fecha`, `Software`, `Count`, `Fabricante`; `Podman` 3 y `podman` 2; una fila vacía | `parseUploadTable` | Sin errores; fecha 22-11-2026; `Podman` 5 y `Visor` 10 |
 | CP-92 | `uploadFileParser.test.ts` | Fecha como `09-11-2026`, `09/11/2026`, `2026-11-09`, con hora y como celda de fecha | `parseUploadTable` | Siempre 09-11-2026 |
-| CP-93 | `uploadFileParser.test.ts` | Encabezados `Producto`, `Marca`, `Total` | `parseUploadTable` | Errores en la fila 1: Fecha, Producto y Cantidad; sin filas |
+| CP-93 | `uploadFileParser.test.ts` | Encabezados `Producto`, `Marca`, `Total` | `parseUploadTable` | Errores en la fila 1: Fecha, Producto e Instalaciones; sin filas |
 | CP-94 | `uploadFileParser.test.ts` | Fila sin producto, fila con cantidad 1.5 y sin marca, fila con 31-02-2026 y cantidad -3 | `parseUploadTable` | Un error por cada dato, con su fila y columna |
 | CP-95 | `uploadFileParser.test.ts` | Una fila del 22-11-2026 y otra del 23-11-2026 | `parseUploadTable` | Error en la fila 3: fecha distinta a la del archivo |
 | CP-96 | `uploadFileParser.test.ts` | Mismos productos e instalaciones con otra fecha y otro orden; otro archivo con una cantidad distinta | `parseUploadTable` | Misma huella en los dos primeros; distinta en el tercero |
@@ -121,3 +121,5 @@ Ejecutar: `npm test`. Cobertura de `server/services/` (meta: 60 %): `npm run tes
 | CP-113 | `dataUploadService.test.ts` | Cargas del 03-11 y del 17-11 (esta crea `Podman` y `Red Hat`) | `deleteUpload` | La del 17-11 queda Eliminada, se borran `Podman` y `Red Hat`, y el reporte Marcas vuelve a la del 03-11 |
 | CP-114 | `dataUploadService.test.ts` | `Podman` creado en la carga del 03-11 y presente en la del 17-11 | `deleteUpload` | Error `uploadInUse` al eliminar la del 03-11; tras eliminar la del 17-11, sí se puede |
 | CP-115 | `dataUploadService.test.ts` | Carga fallida; carga 999 | `deleteUpload` | Errores `uploadNotDeletable` y `notFound` |
+| CP-116 | `uploadFileParser.test.ts` | .xlsx con el formato final: encabezados `Fecha`, `Producto`, `Marca`, `Instalaciones` y la fecha como texto `2026-09-05` | `readSpreadsheet` + `parseUploadTable` | Sin errores; fecha 05-09-2026; `Visor` 3 y `Editor` 45 |
+| CP-117 | `dataUploadService.test.ts` | Archivo con la marca nueva escrita `SEIKO EPSON CORPORATION` y `Seiko Epson Corporation` | `createUpload` | Exitosa; crea una sola marca, con los 2 productos |

@@ -158,5 +158,7 @@ function chunk<T>(items: T[]) {
 }
 
 function uniqueBy<T>(items: T[], getKey: (item: T) => string) {
-  return [...new Map(items.map(item => [getKey(item), item])).values()]
+  const unique = new Map<string, T>()
+  for (const item of items) if (!unique.has(getKey(item))) unique.set(getKey(item), item)
+  return [...unique.values()]
 }

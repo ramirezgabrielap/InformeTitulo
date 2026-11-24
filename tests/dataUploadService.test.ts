@@ -90,6 +90,14 @@ describe('createUpload', () => {
 
     expect(result.status).toBe('SUCCEEDED')
   })
+
+  it('CP-117: una marca nueva escrita de dos formas en el mismo archivo se crea una sola vez', async () => {
+    const result = await upload('18/09/2026', [['EPSON APD5', 'SEIKO EPSON CORPORATION', 88], ['EPSON L14150', 'Seiko Epson Corporation', 1]])
+
+    expect(result.status).toBe('SUCCEEDED')
+    const brands = await prisma.brand.findMany({ include: { _count: { select: { products: true } } } })
+    expect(brands.map(brand => [brand.name, brand._count.products])).toEqual([['SEIKO EPSON CORPORATION', 2]])
+  })
 })
 
 describe('previewUpload', () => {
@@ -148,7 +156,7 @@ describe('historial', () => {
     const failed = await upload('20/11/2026', [['Visor', 'Nubetec', 'x']])
     expect(await getLatestUpload()).toMatchObject({
       id: failed.id, status: 'FAILED', errorCount: 1,
-      firstError: { row: 2, column: 'Cantidad' },
+      firstError: { row: 2, column: 'Instalaciones' },
       lastSucceeded: { id: november.id }
     })
   })

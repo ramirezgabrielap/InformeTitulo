@@ -35,7 +35,7 @@ describe('parseUploadTable', () => {
 
     expect(parsed.rows).toEqual([])
     expect(parsed.errors.map(error => [error.row, error.column])).toEqual([
-      [1, 'Fecha'], [1, 'Producto'], [1, 'Cantidad']
+      [1, 'Fecha'], [1, 'Producto'], [1, 'Instalaciones']
     ])
   })
 
@@ -48,7 +48,7 @@ describe('parseUploadTable', () => {
     ])
 
     expect(parsed.errors.map(error => [error.row, error.column])).toEqual([
-      [2, 'Producto'], [3, 'Marca'], [3, 'Cantidad'], [4, 'Fecha'], [4, 'Cantidad']
+      [2, 'Producto'], [3, 'Marca'], [3, 'Instalaciones'], [4, 'Fecha'], [4, 'Instalaciones']
     ])
     expect(parsed.rows).toEqual([])
   })
@@ -101,6 +101,24 @@ describe('readSpreadsheet', () => {
 
     expect(parsed.dataDate).toEqual(new Date('2026-11-22T00:00:00Z'))
     expect(parsed.rows).toEqual([{ product: 'Visor', brand: 'Nubetec', installations: 4 }])
+  })
+
+  it('CP-116: lee el formato final: Fecha, Producto, Marca e Instalaciones, con la fecha como texto aaaa-mm-dd', async () => {
+    const workbook = new ExcelJS.Workbook()
+    const sheet = workbook.addWorksheet('Hoja1')
+    sheet.addRow(['Fecha', 'Producto', 'Marca', 'Instalaciones'])
+    sheet.addRow(['2026-09-05', 'Visor', 'Nubetec', 3])
+    sheet.addRow(['2026-09-05', 'Editor', 'Nubetec', 45])
+    const content = Buffer.from(await workbook.xlsx.writeBuffer())
+
+    const parsed = parseUploadTable(await readSpreadsheet('Set de prueba.xlsx', content))
+
+    expect(parsed.errors).toEqual([])
+    expect(parsed.dataDate).toEqual(new Date('2026-09-05T00:00:00Z'))
+    expect(parsed.rows).toEqual([
+      { product: 'Visor', brand: 'Nubetec', installations: 3 },
+      { product: 'Editor', brand: 'Nubetec', installations: 45 }
+    ])
   })
 
   it('CP-100: rechaza otros formatos y un .xlsx dañado', async () => {

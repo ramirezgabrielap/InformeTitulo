@@ -9,13 +9,13 @@ const HEADER_ALIASES: Record<Column, string[]> = {
   date: ['fecha', 'date'],
   product: ['software', 'product', 'producto'],
   brand: ['fabricante', 'brand', 'marca'],
-  installations: ['cantidad', 'count']
+  installations: ['instalaciones', 'cantidad', 'count']
 }
 const COLUMN_LABELS: Record<Column, string> = {
   date: 'Fecha',
   product: 'Producto',
   brand: 'Marca',
-  installations: 'Cantidad'
+  installations: 'Instalaciones'
 }
 const DAY_FIRST = /^(\d{1,2})[-/](\d{1,2})[-/](\d{4})(?:[ T].*)?$/
 const YEAR_FIRST = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T].*)?$/
@@ -55,7 +55,7 @@ export function parseUploadTable(table: SpreadsheetCell[][]): ParsedUpload {
     const brand = toText(cells[positions.brand])
     if (!brand) addError('brand', 'Falta la marca.')
     const installations = parseInstallations(cells[positions.installations])
-    if (installations === null) addError('installations', 'La cantidad debe ser un número entero mayor o igual a 0.')
+    if (installations === null) addError('installations', 'Las instalaciones deben ser un número entero mayor o igual a 0.')
 
     if (!product || !brand || installations === null) return
     const existing = rowsByName.get(product.toLowerCase())
