@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { PrismaClient } from '../server/generated/prisma/client'
-import { getDashboardAlerts, getLatestDataDate } from '../server/services/dashboard/dashboardService'
+import type { Administration, Authorization, PaymentType, PrismaClient } from '../server/generated/prisma/client'
+import { getDashboardAlerts, getLatestDataDate, getUnauthorizedChanges } from '../server/services/dashboard/dashboardService'
 import { addUploadedInstallations } from './helpers/addUploadedInstallations'
 import { createTestDatabase } from './helpers/createTestDatabase'
 
@@ -76,5 +76,54 @@ describe('getLatestDataDate', () => {
 
   it('CP-125: sin cargas exitosas, la fecha viene vacía', async () => {
     expect(await getLatestDataDate()).toEqual({ dataDate: null })
+  })
+})
+
+describe('getUnauthorizedChanges', () => {
+  const LATEST = '2026-11-17'
+  const PREVIOUS = '2026-11-03'
+
+  async function addProduct(
+    name: string,
+    current: number | null,
+    previous: number | null,
+    administration: Administration = 'LICENSING',
+    paymentType: PaymentType = 'PAID',
+    authorization: Authorization = 'UNAUTHORIZED'
+  ) {
+    const brand = await prisma.brand.upsert({ where: { name: administration }, update: {}, create: { name: administration, administration } })
+    const product = await prisma.product.create({ data: { name, brandId: brand.id, paymentType, authorization } })
+    if (current !== null) await addUploadedInstallations(prisma, product.id, current, LATEST)
+    if (previous !== null) await addUploadedInstallations(prisma, product.id, previous, PREVIOUS)
+  }
+
+  it('CP-135: solo compara Pago no autorizado de marcas Administra Licen, con top 5 al alza', async () => {
+    for (let index = 1; index <= 6; index++) await addProduct(`Sube ${index}`, 100 + index, 100)
+    await addProduct('Nuevo', 50, null)
+    await addProduct('Autorizado', 900, 100, 'LICENSING', 'PAID', 'AUTHORIZED')
+    await addProduct('Externa', 900, 100, 'EXTERNAL')
+    await addProduct('Gratis', 900, 100, 'LICENSING', 'FREE')
+
+    const changes = await getUnauthorizedChanges()
+
+    expect(changes?.increases.total).toBe(7)
+    expect(changes?.increases.rows.map(row => row.name)).toEqual(['Nuevo', 'Sube 6', 'Sube 5', 'Sube 4', 'Sube 3'])
+  })
+
+  it('CP-136: sin cambios trae los 5 con más instalaciones y el total', async () => {
+    for (let index = 1; index <= 7; index++) await addProduct(`Igual ${index}`, index * 10, index * 10)
+    await addProduct('Baja', 5, 50)
+
+    const changes = await getUnauthorizedChanges()
+
+    expect(changes?.unchanged.total).toBe(7)
+    expect(changes?.unchanged.rows.map(row => row.current)).toEqual([70, 60, 50, 40, 30])
+    expect(changes).not.toHaveProperty('decreases')
+  })
+
+  it('CP-137: sin carga anterior no hay comparación', async () => {
+    await addProduct('Producto', 100, null)
+
+    expect(await getUnauthorizedChanges()).toBeNull()
   })
 })

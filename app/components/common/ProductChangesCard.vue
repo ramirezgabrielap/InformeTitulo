@@ -1,16 +1,21 @@
 <script setup lang="ts">
 import { Equal, TrendingDown, TrendingUp } from '@lucide/vue'
-import type { ProductChange } from '#shared/types/reports'
-
-export type ChangeKind = 'increase' | 'decrease' | 'unchanged'
+import type { ProductChangeGroup } from '#shared/types/reports'
 
 const props = defineProps<{
-  kind: ChangeKind
+  kind: 'increase' | 'decrease' | 'unchanged'
   title: string
-  caption?: string
-  rows: ProductChange[]
-  emptyMessage: string
+  group: ProductChangeGroup | null
+  isTopCaption?: boolean
 }>()
+
+const rows = computed(() => props.group?.rows ?? [])
+const caption = computed(() => {
+  const group = props.group
+  if (!group?.total) return ''
+  return `${props.isTopCaption ? 'Top ' : ''}${formatNumber(group.rows.length)} de ${formatNumber(group.total)}`
+})
+const emptyMessage = computed(() => props.group ? 'Sin productos en esta condición.' : 'Se necesita una carga anterior para comparar.')
 
 const KIND_STYLES = {
   increase: { icon: TrendingUp, iconClass: 'text-orange', badgeClass: 'bg-[#FEF1E7] text-danger', sign: '▲ +' },

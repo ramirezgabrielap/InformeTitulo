@@ -2,6 +2,7 @@
 import { CircleCheck, Package, TagX, UserX } from '@lucide/vue'
 
 const { data: alerts } = useFetch('/api/dashboard/alerts')
+const { data: unauthorizedChanges, status: changesStatus } = useFetch('/api/dashboard/unauthorized-changes')
 
 const tiles = computed(() => {
   const values = alerts.value
@@ -47,6 +48,11 @@ const tiles = computed(() => {
       <div v-else-if="alerts" class="flex items-center gap-2 rounded-lg border border-line px-4 py-3.5 text-[13px] text-text-2">
         <CircleCheck class="size-4 text-blue" :stroke-width="1.8" />
         Todo al día
+      </div>
+      <div v-if="changesStatus === 'success'" class="mt-4 grid grid-cols-[minmax(0,.8fr)_minmax(0,1.1fr)_minmax(0,1.1fr)] items-start gap-4">
+        <div />
+        <ProductChangesCard kind="increase" title="Pago no autorizado al alza" :group="unauthorizedChanges?.increases ?? null" is-top-caption />
+        <ProductChangesCard kind="unchanged" title="Pago no autorizado sin cambios" :group="unauthorizedChanges?.unchanged ?? null" is-top-caption />
       </div>
     </div>
   </div>

@@ -1,8 +1,8 @@
 import type { Prisma } from '../../generated/prisma/client'
-import type { ProductChange, ProductChangeGroup } from '../../../shared/types/reports'
 import { findLatestSucceededUpload, findPreviousSucceededUpload } from '../../repositories/dataUploadRepository'
 import { countUploadedProducts, listUploadedProducts, sumInstallations } from '../../repositories/uploadedInstallationRepository'
 import { compareSpanish } from '../compareSpanish'
+import { compareProductUploads } from './compareProductUploads'
 
 const TOP_PRODUCTS = 15
 const TOP_CHANGES = 10
@@ -18,7 +18,7 @@ export async function getProductReport() {
     sumInstallations(latestId),
     sumInstallations(latestId, PAID),
     listUploadedProducts(latestId, PAID),
-    previous ? listUploadedProducts(previous.id, PAID) : Promise.resolve(null)
+    previous ? listUploadedProducts(previous.id, PAID) : null
   ])
 
   const topPaidProducts = [...latestPaid]
@@ -32,29 +32,6 @@ export async function getProductReport() {
     products: { total: products, paid: paidProducts },
     installations: { total: installations, paid: paidInstallations },
     topPaidProducts,
-    changes: previousPaid ? compareUploads(latestPaid, previousPaid) : null
+    changes: previousPaid ? compareProductUploads(latestPaid, previousPaid, TOP_CHANGES) : null
   }
-}
-
-type UploadedProduct = Awaited<ReturnType<typeof listUploadedProducts>>[number]
-
-function compareUploads(latestRows: UploadedProduct[], previousRows: UploadedProduct[]) {
-  const changes = new Map<number, ProductChange>()
-  for (const { id, name, brand, installations } of previousRows) changes.set(id, { name, brand, previous: installations, current: 0 })
-  for (const { id, name, brand, installations } of latestRows) {
-    changes.set(id, { name, brand, previous: changes.get(id)?.previous ?? 0, current: installations })
-  }
-  const rows = [...changes.values()]
-  const difference = (row: ProductChange) => row.current - row.previous
-
-  return {
-    increases: pickTop(rows.filter(row => difference(row) > 0), (a, b) => difference(b) - difference(a)),
-    decreases: pickTop(rows.filter(row => difference(row) < 0), (a, b) => difference(a) - difference(b)),
-    unchanged: pickTop(rows.filter(row => difference(row) === 0), (a, b) => b.current - a.current)
-  }
-}
-
-function pickTop(rows: ProductChange[], compare: (a: ProductChange, b: ProductChange) => number): ProductChangeGroup {
-  const sorted = rows.sort((a, b) => compare(a, b) || compareSpanish(a.name, b.name))
-  return { rows: sorted.slice(0, TOP_CHANGES), total: rows.length }
 }
