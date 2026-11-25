@@ -143,3 +143,8 @@ Ejecutar: `npm test`. Cobertura de `server/services/` (meta: 60 %): `npm run tes
 | CP-135 | `dashboardService.test.ts` | Cargas 03-11 y 17-11: 6 productos Pago no autorizado de Administra Licen que suben 1 a 6, uno nuevo con 50, y que suben mucho: uno autorizado, uno de Marca Externa y uno Free | `getUnauthorizedChanges` | Al alza: total 7 y top 5 Nuevo, Sube 6, Sube 5, Sube 4, Sube 3 (los otros 3 no cuentan) |
 | CP-136 | `dashboardService.test.ts` | 7 productos sin cambios (10 a 70) y uno a la baja | `getUnauthorizedChanges` | Sin cambios: total 7 y top 5 con 70, 60, 50, 40 y 30; no entrega A la baja |
 | CP-137 | `dashboardService.test.ts` | Una sola carga exitosa | `getUnauthorizedChanges` | `null` (tablas con aviso de carga anterior) |
+| CP-138 | `settingService.test.ts` | Base recién creada con las migraciones | `getSettings` y `getSettingValue('complianceMinimum')` | `[{ key: 'complianceMinimum', value: 90 }]` y 90 |
+| CP-139 | `settingService.test.ts` | Compliance mínimo en 90 | `updateSetting('complianceMinimum', 85)` | El valor vigente pasa a 85 |
+| CP-140 | `settingService.test.ts` | Tabla de parámetros vacía | `updateSetting('complianceMinimum', 80)` | Error `notFound` ("El parámetro no existe.") |
+| CP-141 | `settingService.test.ts` | Valores 0, 90 y 100 | `settingValueSchema` | Válidos |
+| CP-142 | `settingService.test.ts` | Valores 92,5; −1; 101 y "90" (texto) | `settingValueSchema` | Inválidos, con "Debe ser un número entero entre 0 y 100." |

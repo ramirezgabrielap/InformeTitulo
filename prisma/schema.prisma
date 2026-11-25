@@ -116,3 +116,9 @@ model DataUploadError {
   dataUploadId Int
   dataUpload   DataUpload @relation(fields: [dataUploadId], references: [id], onDelete: Cascade)
 }
+
+model Setting {
+  key       String   @id
+  value     Int
+  updatedAt DateTime @updatedAt
+}
