@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { Users } from '@lucide/vue'
+import { SlidersHorizontal, Users } from '@lucide/vue'
 
 const items = [
-  { label: 'Usuarios', to: '/settings/users', icon: Users }
+  { label: 'Usuarios', to: '/settings/users', icon: Users },
+  { label: 'Parámetros', to: '/settings/parameters', icon: SlidersHorizontal }
 ]
 </script>
 
