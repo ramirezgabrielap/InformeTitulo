@@ -2,6 +2,8 @@
 import { CircleCheck, Package, TagX, UserX } from '@lucide/vue'
 
 const { data: alerts } = useFetch('/api/dashboard/alerts')
+const { data: failedUpload } = useFetch('/api/dashboard/failed-upload')
+const isFailedUploadOpen = ref(false)
 const { data: indicator } = useFetch('/api/dashboard/unauthorized-indicator')
 const { data: unauthorizedChanges, status: changesStatus } = useFetch('/api/dashboard/unauthorized-changes')
 
@@ -43,6 +45,7 @@ const tiles = computed(() => {
     </PageHeader>
     <div class="px-5 pt-5 pb-8">
       <WelcomeGreeting />
+      <FailedUploadBanner v-if="failedUpload" v-bind="failedUpload" @view="isFailedUploadOpen = true" />
       <div v-if="tiles.length" class="grid grid-cols-3 gap-4">
         <AlertTile v-for="tile in tiles" :key="tile.to.path" v-bind="tile" />
       </div>
@@ -57,5 +60,6 @@ const tiles = computed(() => {
         <ProductChangesCard kind="unchanged" title="Pago no autorizado sin cambios" :group="unauthorizedChanges?.unchanged ?? null" is-top-caption />
       </div>
     </div>
+    <UploadDetailDialog v-model:open="isFailedUploadOpen" :upload-id="failedUpload?.id ?? null" error-message="" />
   </div>
 </template>

@@ -151,3 +151,6 @@ Ejecutar: `npm test`. Cobertura de `server/services/` (meta: 60 %): `npm run tes
 | CP-143 | `dashboardService.test.ts` | Última carga: Pago no autorizado de Marca Externa (30) y de Administra Licen (20), Pago autorizado (150), Pago sin autorización (500) y Free no autorizado (900) | `getUnauthorizedIndicator` | 50 no autorizadas de 200 de Pago, compliance mínimo 90 (todas las marcas; Free y pendientes no cuentan) |
 | CP-144 | `dashboardService.test.ts` | Compliance mínimo cambiado a 80 en Parámetros | `getUnauthorizedIndicator` | `complianceMinimum` = 80 |
 | CP-145 | `dashboardService.test.ts` | Sin cargas | `getUnauthorizedIndicator` | 0 de 0, compliance mínimo 90 |
+| CP-146 | `dashboardService.test.ts` | Carga exitosa subida el 22-11 y carga fallida (3 errores) subida el 24-11 | `getFailedUpload` | La fallida, con fecha de datos, fecha de subida y 3 errores |
+| CP-147 | `dashboardService.test.ts` | Carga fallida y, después, una exitosa (aunque con fecha de datos anterior) | `getFailedUpload` | `null` (no hay aviso) |
+| CP-148 | `dashboardService.test.ts` | Sin cargas; luego una fallida y una eliminada subida después | `getFailedUpload` | `null` sin cargas; con la eliminada más nueva, entrega la fallida |

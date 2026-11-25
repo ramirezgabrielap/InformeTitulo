@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Administration, Authorization, PaymentType, PrismaClient } from '../server/generated/prisma/client'
-import { getDashboardAlerts, getLatestDataDate, getUnauthorizedChanges, getUnauthorizedIndicator } from '../server/services/dashboard/dashboardService'
+import { getDashboardAlerts, getLatestDataDate, getFailedUpload, getUnauthorizedChanges, getUnauthorizedIndicator } from '../server/services/dashboard/dashboardService'
 import { addUploadedInstallations } from './helpers/addUploadedInstallations'
 import { createTestDatabase } from './helpers/createTestDatabase'
 
@@ -159,5 +159,53 @@ describe('getUnauthorizedIndicator', () => {
 
   it('CP-145: sin cargas exitosas da 0 instalaciones', async () => {
     expect(await getUnauthorizedIndicator()).toEqual({ unauthorized: 0, paid: 0, complianceMinimum: 90 })
+  })
+})
+
+describe('getFailedUpload', () => {
+  async function createUpload(dataDate: string, status: 'SUCCEEDED' | 'FAILED' | 'DELETED', uploadedAt: string, errors = 0) {
+    const user = await prisma.user.upsert({
+      where: { email: 'pruebas@example.com' },
+      update: {},
+      create: { name: 'Pruebas', email: 'pruebas@example.com', passwordHash: 'sin-uso' }
+    })
+    return prisma.dataUpload.create({
+      data: {
+        dataDate: new Date(`${dataDate}T00:00:00Z`),
+        uploadedAt: new Date(uploadedAt),
+        fileName: 'prueba.xlsx',
+        fileHash: `${dataDate}-${uploadedAt}`,
+        status,
+        userId: user.id,
+        errors: { create: Array.from({ length: errors }, (_, index) => ({ row: index + 2, column: 'Producto', problem: 'Falta el producto.' })) }
+      }
+    })
+  }
+
+  it('CP-146: si el último archivo subido falló, entrega esa carga con sus errores', async () => {
+    await createUpload('2026-11-21', 'SUCCEEDED', '2026-11-22T10:00:00Z')
+    const failed = await createUpload('2026-11-24', 'FAILED', '2026-11-24T09:30:00Z', 3)
+
+    expect(await getFailedUpload()).toEqual({
+      id: failed.id,
+      dataDate: new Date('2026-11-24T00:00:00Z'),
+      uploadedAt: new Date('2026-11-24T09:30:00Z'),
+      errorCount: 3
+    })
+  })
+
+  it('CP-147: si después de la fallida se subió una exitosa, no hay aviso', async () => {
+    await createUpload('2026-11-24', 'FAILED', '2026-11-24T09:30:00Z', 1)
+    await createUpload('2026-11-20', 'SUCCEEDED', '2026-11-24T10:00:00Z')
+
+    expect(await getFailedUpload()).toBeNull()
+  })
+
+  it('CP-148: una carga eliminada más nueva no tapa la fallida, y sin cargas no hay aviso', async () => {
+    expect(await getFailedUpload()).toBeNull()
+    const failed = await createUpload('2026-11-24', 'FAILED', '2026-11-24T09:30:00Z', 1)
+    await createUpload('2026-11-23', 'DELETED', '2026-11-24T11:00:00Z')
+
+    expect((await getFailedUpload())?.id).toBe(failed.id)
   })
 })

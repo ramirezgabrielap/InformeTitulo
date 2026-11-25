@@ -1,5 +1,5 @@
 import type { Prisma } from '../../generated/prisma/client'
-import { findLatestSucceededUpload, findPreviousSucceededUpload } from '../../repositories/dataUploadRepository'
+import { findLastProcessedUpload, findLatestSucceededUpload, findPreviousSucceededUpload, findUploadById } from '../../repositories/dataUploadRepository'
 import { listUploadedProducts, sumInstallations } from '../../repositories/uploadedInstallationRepository'
 import { countBrandsWithoutSpecialist } from '../brands/brandService'
 import { countPendingProducts } from '../products/productService'
@@ -51,4 +51,11 @@ export async function getUnauthorizedIndicator() {
     getSettingValue('complianceMinimum')
   ])
   return { unauthorized, paid, complianceMinimum }
+}
+
+export async function getFailedUpload() {
+  const lastProcessed = await findLastProcessedUpload()
+  const upload = lastProcessed ? await findUploadById(lastProcessed.id) : null
+  if (upload?.status !== 'FAILED') return null
+  return { id: upload.id, dataDate: upload.dataDate, uploadedAt: upload.uploadedAt, errorCount: upload.errors.length }
 }
