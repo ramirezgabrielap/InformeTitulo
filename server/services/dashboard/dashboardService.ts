@@ -1,9 +1,10 @@
 import type { Prisma } from '../../generated/prisma/client'
 import { findLatestSucceededUpload, findPreviousSucceededUpload } from '../../repositories/dataUploadRepository'
-import { listUploadedProducts } from '../../repositories/uploadedInstallationRepository'
+import { listUploadedProducts, sumInstallations } from '../../repositories/uploadedInstallationRepository'
 import { countBrandsWithoutSpecialist } from '../brands/brandService'
 import { countPendingProducts } from '../products/productService'
 import { compareProductUploads } from '../reports/compareProductUploads'
+import { getSettingValue } from '../settings/settingService'
 import { countSpecialistsWithoutBrands } from '../specialists/specialistService'
 
 const TOP_UNAUTHORIZED = 5
@@ -12,6 +13,8 @@ const UNAUTHORIZED_LICENSING: Prisma.ProductWhereInput = {
   authorization: 'UNAUTHORIZED',
   brand: { administration: 'LICENSING' }
 }
+
+const PAID: Prisma.ProductWhereInput = { paymentType: 'PAID', authorization: { not: null } }
 
 export async function getDashboardAlerts() {
   const [brandsWithoutSpecialist, specialistsWithoutBrands, pendingProducts] = await Promise.all([
@@ -37,4 +40,15 @@ export async function getUnauthorizedChanges() {
   ])
   const { increases, unchanged } = compareProductUploads(latestRows, previousRows, TOP_UNAUTHORIZED)
   return { increases, unchanged }
+}
+
+export async function getUnauthorizedIndicator() {
+  const latest = await findLatestSucceededUpload()
+  const latestId = latest?.id ?? null
+  const [paid, unauthorized, complianceMinimum] = await Promise.all([
+    sumInstallations(latestId, PAID),
+    sumInstallations(latestId, { paymentType: 'PAID', authorization: 'UNAUTHORIZED' }),
+    getSettingValue('complianceMinimum')
+  ])
+  return { unauthorized, paid, complianceMinimum }
 }

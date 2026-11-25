@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Administration, Authorization, PaymentType, PrismaClient } from '../server/generated/prisma/client'
-import { getDashboardAlerts, getLatestDataDate, getUnauthorizedChanges } from '../server/services/dashboard/dashboardService'
+import { getDashboardAlerts, getLatestDataDate, getUnauthorizedChanges, getUnauthorizedIndicator } from '../server/services/dashboard/dashboardService'
 import { addUploadedInstallations } from './helpers/addUploadedInstallations'
 import { createTestDatabase } from './helpers/createTestDatabase'
 
@@ -125,5 +125,39 @@ describe('getUnauthorizedChanges', () => {
     await addProduct('Producto', 100, null)
 
     expect(await getUnauthorizedChanges()).toBeNull()
+  })
+})
+
+describe('getUnauthorizedIndicator', () => {
+  async function addLatestProduct(
+    name: string,
+    installations: number,
+    paymentType: PaymentType | null,
+    authorization: Authorization | null,
+    administration: Administration = 'EXTERNAL'
+  ) {
+    const brand = await prisma.brand.upsert({ where: { name: administration }, update: {}, create: { name: administration, administration } })
+    const product = await prisma.product.create({ data: { name, brandId: brand.id, paymentType, authorization } })
+    await addUploadedInstallations(prisma, product.id, installations)
+  }
+
+  it('CP-143: usa todo el Pago de la última carga y deja fuera Free y pendientes', async () => {
+    await addLatestProduct('No autorizado externa', 30, 'PAID', 'UNAUTHORIZED')
+    await addLatestProduct('No autorizado Licen', 20, 'PAID', 'UNAUTHORIZED', 'LICENSING')
+    await addLatestProduct('Autorizado', 150, 'PAID', 'AUTHORIZED')
+    await addLatestProduct('Pendiente', 500, 'PAID', null)
+    await addLatestProduct('Gratis no autorizado', 900, 'FREE', 'UNAUTHORIZED')
+
+    expect(await getUnauthorizedIndicator()).toEqual({ unauthorized: 50, paid: 200, complianceMinimum: 90 })
+  })
+
+  it('CP-144: entrega el compliance mínimo vigente de Parámetros', async () => {
+    await prisma.setting.update({ where: { key: 'complianceMinimum' }, data: { value: 80 } })
+
+    expect((await getUnauthorizedIndicator()).complianceMinimum).toBe(80)
+  })
+
+  it('CP-145: sin cargas exitosas da 0 instalaciones', async () => {
+    expect(await getUnauthorizedIndicator()).toEqual({ unauthorized: 0, paid: 0, complianceMinimum: 90 })
   })
 })

@@ -148,3 +148,6 @@ Ejecutar: `npm test`. Cobertura de `server/services/` (meta: 60 %): `npm run tes
 | CP-140 | `settingService.test.ts` | Tabla de parámetros vacía | `updateSetting('complianceMinimum', 80)` | Error `notFound` ("El parámetro no existe.") |
 | CP-141 | `settingService.test.ts` | Valores 0, 90 y 100 | `settingValueSchema` | Válidos |
 | CP-142 | `settingService.test.ts` | Valores 92,5; −1; 101 y "90" (texto) | `settingValueSchema` | Inválidos, con "Debe ser un número entero entre 0 y 100." |
+| CP-143 | `dashboardService.test.ts` | Última carga: Pago no autorizado de Marca Externa (30) y de Administra Licen (20), Pago autorizado (150), Pago sin autorización (500) y Free no autorizado (900) | `getUnauthorizedIndicator` | 50 no autorizadas de 200 de Pago, compliance mínimo 90 (todas las marcas; Free y pendientes no cuentan) |
+| CP-144 | `dashboardService.test.ts` | Compliance mínimo cambiado a 80 en Parámetros | `getUnauthorizedIndicator` | `complianceMinimum` = 80 |
+| CP-145 | `dashboardService.test.ts` | Sin cargas | `getUnauthorizedIndicator` | 0 de 0, compliance mínimo 90 |
