@@ -8,10 +8,11 @@ const TOP_BRANDS = 10
 
 export async function getBrandReport() {
   const dataUploadId = await findLatestSucceededUploadId()
-  const [brands, paidInstallations] = await Promise.all([
+  const [allBrands, paidInstallations] = await Promise.all([
     listBrands(),
     sumInstallationsByBrand(dataUploadId, { paymentType: 'PAID' })
   ])
+  const brands = allBrands.filter(brand => brand.isFree || brand.administration !== null)
   const managedBrands = brands.filter(brand => !brand.isFree)
   const topPaidBrands = managedBrands
     .map(brand => ({

@@ -28,7 +28,7 @@ interface ProductData {
 async function createBrandRecord(
   name: string,
   products: ProductData[] = [],
-  administration: Administration = 'EXTERNAL',
+  administration: Administration | null = 'EXTERNAL',
   hasSpecialist = false
 ) {
   const specialist = hasSpecialist
@@ -63,6 +63,18 @@ describe('getBrandReport', () => {
     const report = await getBrandReport()
 
     expect(report).toMatchObject({ brands: 5, licensing: 1, external: 3, free: 1, withoutSpecialist: 2 })
+  })
+
+  it('CP-149: deja fuera del reporte las marcas pendientes de clasificación', async () => {
+    await createBrandRecord('Licen', [{ paymentType: 'PAID', installations: 10 }], 'LICENSING', true)
+    await createBrandRecord('Externa', [{ paymentType: 'PAID', installations: 20 }])
+    await createBrandRecord('Gratuita', [{ paymentType: 'FREE', installations: 99 }], null)
+    await createBrandRecord('Pendiente', [{ paymentType: 'PAID', installations: 30 }], null)
+
+    const report = await getBrandReport()
+
+    expect(report).toMatchObject({ brands: 3, licensing: 1, external: 1, free: 1, withoutSpecialist: 1 })
+    expect(report.topPaidBrands.map(brand => brand.name)).toEqual(['Externa', 'Licen'])
   })
 
   it('CP-82: el top suma solo instalaciones de Pago y deja fuera las marcas sin Pago', async () => {
