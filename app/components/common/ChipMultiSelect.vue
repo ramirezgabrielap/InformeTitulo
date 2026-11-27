@@ -26,7 +26,7 @@ const suggestions = computed(() => props.options.filter(option =>
 function addChip(option: ChipOption) {
   selected.value = [...selected.value, option]
   query.value = ''
-  highlightedIndex.value = 0
+  isListOpen.value = false
 }
 
 function removeChip(option: ChipOption) {
@@ -42,6 +42,7 @@ function onKeydown(event: KeyboardEvent) {
   const lastIndex = suggestions.value.length - 1
   if (event.key === 'ArrowDown') {
     event.preventDefault()
+    if (!isListOpen.value) return showList()
     highlightedIndex.value = Math.min(highlightedIndex.value + 1, lastIndex)
   } else if (event.key === 'ArrowUp') {
     event.preventDefault()
@@ -49,7 +50,7 @@ function onKeydown(event: KeyboardEvent) {
   } else if (event.key === 'Enter') {
     event.preventDefault()
     const option = suggestions.value[highlightedIndex.value]
-    if (option) addChip(option)
+    if (option && isListOpen.value) addChip(option)
   } else if (event.key === 'Backspace' && query.value === '') {
     const lastChip = selected.value.at(-1)
     if (lastChip) removeChip(lastChip)
@@ -61,7 +62,7 @@ function onKeydown(event: KeyboardEvent) {
   <div>
     <div
       class="flex min-h-8 cursor-text flex-wrap gap-[5px] rounded-sm border border-line p-[3px] transition-[border-color,box-shadow] focus-within:border-blue focus-within:ring-3 focus-within:ring-blue/15"
-      @click="inputElement?.focus()"
+      @click="inputElement?.focus(); showList()"
     >
       <span
         v-for="chip in selected"
