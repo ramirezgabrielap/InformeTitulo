@@ -293,4 +293,6 @@ Resumen de lo acordado al definir el stack tecnológico. Documento completo con 
 - ~~Verificar que better-sqlite3 tenga binario precompilado para Node 26 en Windows; si no, usar Node 24 LTS.~~ Resuelto el 19-11-2026: better-sqlite3 13.2.0 se instala con binario precompilado en Node 26.13.1 (ABI 147), sin compilar. Probado: modo WAL, `foreign_keys ON` y lectura/escritura (SQLite 3.54.1). Se mantiene Node 26. La copia que usa el proyecto (12.11.1, la que trae el adaptador de Prisma) también funciona con Node 26.
 - ~~Confirmar que el PC corporativo permite instalar Node.js.~~ Resuelto el 19-11-2026: no hay PC corporativo. Node.js 26.13.1 LTS (npm 11.20.0) quedó instalado en el PC personal el 19-11-2026, con winget (`OpenJS.NodeJS.LTS`), en `C:\Program Files\nodejs`.
 
+- ~~Desactivar usuarios en vez de eliminarlos (anotado 26-11-2026).~~ **Resuelto el 27-11-2026, decisión de la alumna:** queda como regla de negocio que **no se puede eliminar un usuario que tenga cargas** (de cualquier estado). `deleteUser` cuenta sus cargas y responde 409 "El usuario tiene cargas a su nombre y no se puede eliminar." (`ServiceError` `hasUploads`), en vez del error 500. No se agrega desactivación. Prueba CP-150.
+
 Los ajustes que el stack exige en el informe (5.1 / 5.5) están en `../Informe/Pendientes del informe.md`.

@@ -155,3 +155,4 @@ Ejecutar: `npm test`. Cobertura de `server/services/` (meta: 60 %): `npm run tes
 | CP-147 | `dashboardService.test.ts` | Carga fallida y, después, una exitosa (aunque con fecha de datos anterior) | `getFailedUpload` | `null` (no hay aviso) |
 | CP-148 | `dashboardService.test.ts` | Sin cargas; luego una fallida y una eliminada subida después | `getFailedUpload` | `null` sin cargas; con la eliminada más nueva, entrega la fallida |
 | CP-149 | `brandReportService.test.ts` | Marca Licen, marca externa, marca gratuita y marca pendiente (sin administración) con Pago 30 | `getBrandReport` | 3 marcas, 1 sin especialista; la pendiente no aparece en el Top |
+| CP-150 | `userService.test.ts` | Usuario básico con una carga a su nombre | `deleteUser` | Error "tiene cargas"; el usuario se mantiene |

@@ -105,4 +105,13 @@ describe('deleteUser', () => {
     await expectServiceError(deleteUser(adminId), 'protected')
     expect(await prisma.user.count()).toBe(2)
   })
+
+  it('CP-150: con un usuario que tiene cargas, no permite eliminarlo', async () => {
+    await prisma.dataUpload.create({
+      data: { dataDate: new Date('2026-11-17T00:00:00Z'), fileName: 'prueba.csv', fileHash: 'hash', status: 'FAILED', userId: basicUserId }
+    })
+
+    await expectServiceError(deleteUser(basicUserId), 'hasUploads')
+    expect(await prisma.user.count()).toBe(2)
+  })
 })

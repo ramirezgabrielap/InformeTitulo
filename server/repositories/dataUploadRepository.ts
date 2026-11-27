@@ -150,6 +150,11 @@ export async function findCreatedItemsInOtherUploads(id: number) {
   })
 }
 
+export async function countUploadsByUser(userId: number) {
+  const prisma = await getPrisma()
+  return prisma.dataUpload.count({ where: { userId } })
+}
+
 export async function markUploadDeleted(id: number) {
   const prisma = await getPrisma()
   await prisma.$transaction([

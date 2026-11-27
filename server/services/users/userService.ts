@@ -1,4 +1,5 @@
 import type { CreateUserInput, UpdateUserInput } from '../../../shared/schemas/userSchema'
+import { countUploadsByUser } from '../../repositories/dataUploadRepository'
 import {
   deleteUserById, findUserByEmail, findUserById, insertUser, listUsers, updateUserById
 } from '../../repositories/userRepository'
@@ -25,6 +26,9 @@ export async function updateUser(id: number, { name, email, password }: UpdateUs
 
 export async function deleteUser(id: number) {
   await ensureUserIsEditable(id)
+  if (await countUploadsByUser(id) > 0) {
+    throw new ServiceError('hasUploads', 'El usuario tiene cargas a su nombre y no se puede eliminar.')
+  }
   await deleteUserById(id)
 }
 
