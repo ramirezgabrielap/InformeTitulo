@@ -32,6 +32,7 @@ const stats = computed<StatItem[]>(() => {
     <PageHeader title="Productos">
       <template #actions>
         <ReportPeriod v-if="report" :latest-date="report.latestDate" :previous-date="report.previousDate" />
+        <ExportMatrixButton v-if="report?.latestDate" :period="formatDataDate(report.latestDate)" />
         <ExportPdfButton v-if="report" report="products" :period="report.latestDate ? formatDataDate(report.latestDate) : undefined" />
       </template>
     </PageHeader>

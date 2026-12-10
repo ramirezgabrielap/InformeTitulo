@@ -21,11 +21,7 @@ async function exportPdf() {
       query: { report: props.report, month: props.month },
       responseType: 'blob'
     })
-    const link = document.createElement('a')
-    link.href = URL.createObjectURL(pdf)
-    link.download = fileName.value
-    link.click()
-    URL.revokeObjectURL(link.href)
+    downloadFile(pdf, fileName.value)
   }
   catch {
     showToast('No se pudo generar el PDF. Revisa que Google Chrome esté instalado.')

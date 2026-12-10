@@ -31,9 +31,9 @@ export async function listUploadedProducts(dataUploadId: number | null, product:
   const prisma = await getPrisma()
   const rows = await prisma.uploadedInstallation.findMany({
     where: { dataUploadId, product },
-    select: { installations: true, product: { select: { id: true, name: true, brand: { select: { name: true } } } } }
+    select: { installations: true, product: { select: { id: true, name: true, paymentType: true, authorization: true, brand: { select: { name: true } } } } }
   })
-  return rows.map(({ installations, product }) => ({ id: product.id, name: product.name, brand: product.brand.name, installations }))
+  return rows.map(({ installations, product: { brand, ...product } }) => ({ ...product, brand: brand.name, installations }))
 }
 
 export async function findInstallationsByProduct(dataUploadId: number | null, productIds: number[]) {

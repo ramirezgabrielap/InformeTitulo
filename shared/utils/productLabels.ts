@@ -1,4 +1,4 @@
-import type { PaymentType, ProductAuthorization } from '#shared/types/catalogs'
+import type { PaymentType, ProductAuthorization } from '../types/catalogs'
 
 export const PAYMENT_TYPE_LABELS: Record<PaymentType, string> = {
   FREE: 'Free',
