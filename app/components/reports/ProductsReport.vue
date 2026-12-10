@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Monitor, Package } from '@lucide/vue'
+import { formatDataDate } from '#shared/utils/formatUploadNumber'
 import type { StatItem } from '../common/StatsStrip.vue'
 
 const { data: report } = useFetch('/api/reports/products')
@@ -31,6 +32,7 @@ const stats = computed<StatItem[]>(() => {
     <PageHeader title="Productos">
       <template #actions>
         <ReportPeriod v-if="report" :latest-date="report.latestDate" :previous-date="report.previousDate" />
+        <ExportPdfButton v-if="report" report="products" :period="report.latestDate ? formatDataDate(report.latestDate) : undefined" />
       </template>
     </PageHeader>
     <StatsStrip :items="stats" is-large />

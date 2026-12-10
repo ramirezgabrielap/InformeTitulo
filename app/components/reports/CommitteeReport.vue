@@ -4,7 +4,8 @@ import { formatDataDate } from '#shared/utils/formatUploadNumber'
 import type { ProductChangeGroup } from '#shared/types/reports'
 import type { CommitteeRankingRow } from './CommitteeRankingTable.vue'
 
-const selectedMonth = ref<string>()
+const routeMonth = useRoute().query.month
+const selectedMonth = ref(typeof routeMonth === 'string' ? routeMonth : undefined)
 
 const { data: months } = useFetch('/api/reports/committee/months')
 const { data: report } = useFetch('/api/reports/committee', { query: { month: selectedMonth } })
@@ -44,7 +45,8 @@ const newProducts = computed<ProductChangeGroup | null>(() => {
         </span>
       </template>
       <template #actions>
-        <CommitteeMonthPicker v-if="months?.length && report" v-model="pickerMonth" :months="months" />
+        <CommitteeMonthPicker class="print-hidden" v-if="months?.length && report" v-model="pickerMonth" :months="months" />
+        <ExportPdfButton v-if="report" report="committee" :month="report.month" :period="formatMonth(report.month)" />
       </template>
     </PageHeader>
 

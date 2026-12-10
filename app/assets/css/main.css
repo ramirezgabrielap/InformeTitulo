@@ -96,3 +96,10 @@
     font-feature-settings: "cv11", "ss01";
   }
 }
+
+@media print {
+  html, body { background: #fff; }
+  .print-hidden, #nuxt-devtools-container { display: none !important; }
+  .print-plain { margin: 0 !important; margin-left: 0 !important; border: 0 !important; box-shadow: none !important; overflow: visible !important; }
+  tr, section { break-inside: avoid; }
+}

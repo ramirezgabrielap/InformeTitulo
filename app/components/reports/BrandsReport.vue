@@ -31,7 +31,11 @@ const stats = computed<StatItem[]>(() => {
 
 <template>
   <div>
-    <PageHeader title="Marcas" />
+    <PageHeader title="Marcas">
+      <template #actions>
+        <ExportPdfButton v-if="report" report="brands" />
+      </template>
+    </PageHeader>
     <StatsStrip :items="stats" is-large />
     <div v-if="report" class="grid grid-cols-[minmax(0,.85fr)_minmax(0,1.4fr)] items-start gap-4 px-5 pt-3 pb-8 max-lg:grid-cols-1">
       <ReportCard title="Administración de marcas">

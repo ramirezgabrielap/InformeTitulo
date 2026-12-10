@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useMediaQuery } from '@vueuse/core'
 import type { ManagementExternalBrand } from '#shared/types/reports'
 
 const props = defineProps<{
@@ -7,7 +8,9 @@ const props = defineProps<{
 }>()
 
 const { page, pageSize, pageRows } = usePagination(toRef(props, 'brands'))
-const firstIndex = computed(() => (page.value - 1) * pageSize.value)
+const isPrinting = useMediaQuery('print')
+const shownRows = computed(() => (isPrinting.value ? props.brands : pageRows.value))
+const firstIndex = computed(() => (isPrinting.value ? 0 : (page.value - 1) * pageSize.value))
 </script>
 
 <template>
@@ -26,7 +29,7 @@ const firstIndex = computed(() => (page.value - 1) * pageSize.value)
       <tr v-if="brands.length === 0">
         <td colspan="6" class="h-20 text-center text-text-3">Aún no hay marcas externas.</td>
       </tr>
-      <tr v-for="(brand, index) in pageRows" :key="brand.name" class="h-[34px] border-b border-line-soft last:border-b-0">
+      <tr v-for="(brand, index) in shownRows" :key="brand.name" class="h-[34px] border-b border-line-soft last:border-b-0">
         <td class="pl-3 text-text-3 tabular-nums">{{ firstIndex + index + 1 }}</td>
         <td class="truncate px-3 font-semibold" :title="brand.name">{{ brand.name }}</td>
         <td class="px-3">
@@ -43,5 +46,5 @@ const firstIndex = computed(() => (page.value - 1) * pageSize.value)
       </tr>
     </tbody>
   </table>
-  <TablePagination v-if="brands.length" v-model:page="page" v-model:page-size="pageSize" :total="brands.length" />
+  <TablePagination v-if="brands.length" class="print-hidden" v-model:page="page" v-model:page-size="pageSize" :total="brands.length" />
 </template>

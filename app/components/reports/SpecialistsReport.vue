@@ -21,7 +21,11 @@ const stats = computed<StatItem[]>(() => {
 
 <template>
   <div>
-    <PageHeader title="Especialistas" />
+    <PageHeader title="Especialistas">
+      <template #actions>
+        <ExportPdfButton v-if="report" report="specialists" />
+      </template>
+    </PageHeader>
     <StatsStrip :items="stats" is-large />
     <div v-if="report" class="flex flex-col gap-4 px-5 pt-3 pb-8">
       <p v-if="report.specialists.length === 0" class="py-10 text-center text-text-3">Aún no hay especialistas.</p>

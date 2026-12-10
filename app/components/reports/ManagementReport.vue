@@ -55,6 +55,7 @@ const stats = computed<StatItem[]>(() => {
           <span v-if="report.previousMonth">Variación vs. cierre de <b class="font-medium text-text-2">{{ formatMonth(report.previousMonth) }}</b></span>
           <span v-else>Sin cierre del mes anterior para comparar</span>
         </div>
+        <ExportPdfButton v-if="report" report="management" :period="formatDataDate(report.latestDate)" />
       </template>
     </PageHeader>
 
