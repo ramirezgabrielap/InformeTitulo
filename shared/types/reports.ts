@@ -31,3 +31,30 @@ export interface SpecialistLoad {
   brands: number
   paidInstallations: number
 }
+
+export interface CommitteeMetric {
+  current: number
+  previous: number | null
+}
+
+export interface CommitteeBrandRow {
+  name: string
+  unauthorizedProducts: number
+  installations: number
+  share: number
+  previous: number | null
+}
+
+export interface CommitteeProductRow {
+  name: string
+  brand: string
+  installations: number
+  share: number
+  previous: number | null
+}
+
+export interface CommitteeNewProduct {
+  name: string
+  brand: string
+  installations: number
+}
