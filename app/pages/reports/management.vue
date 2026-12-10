@@ -1,3 +1,3 @@
 <template>
-  <PageHeader title="Gestión" />
+  <ManagementReport />
 </template>

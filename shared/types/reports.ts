@@ -58,3 +58,21 @@ export interface CommitteeNewProduct {
   brand: string
   installations: number
 }
+
+export interface ManagementSpecialistRow {
+  name: string
+  licensingBrands: number
+  externalBrands: number
+  installations: number
+  licensingUnauthorized: number
+  externalUnauthorized: number
+  unauthorized: number
+}
+
+export interface ManagementExternalBrand {
+  name: string
+  specialist: string | null
+  installations: number
+  unauthorized: number
+  previous: number | null
+}

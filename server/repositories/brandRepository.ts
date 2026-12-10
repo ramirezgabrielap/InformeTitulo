@@ -83,3 +83,12 @@ export async function updateBrandLogo(id: number, logo: string | null) {
   const prisma = await getPrisma()
   await prisma.brand.update({ where: { id }, data: { logo } })
 }
+
+export async function listBrandIdsCreatedSince(dataDate: Date) {
+  const prisma = await getPrisma()
+  const brands = await prisma.brand.findMany({
+    where: { createdInUpload: { status: 'SUCCEEDED', dataDate: { gte: dataDate } } },
+    select: { id: true }
+  })
+  return new Set(brands.map(brand => brand.id))
+}
