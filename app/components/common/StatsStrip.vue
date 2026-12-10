@@ -21,7 +21,7 @@ defineProps<{
   <div class="px-5 pt-5 pb-1">
     <dl class="grid rounded-lg border border-line" :style="{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }">
       <div
-        v-for="item in items"
+        v-for="(item, index) in items"
         :key="item.label"
         class="px-[18px] pt-3.5 pb-4 not-first:border-l not-first:border-line"
       >
@@ -35,6 +35,7 @@ defineProps<{
         >
           {{ item.value }}
         </dd>
+        <slot name="detail" :item="item" :index="index" />
         <dd v-if="item.highlight || item.detail" class="mt-0.5 text-xs text-text-3">
           {{ item.lead }}
           <b v-if="item.highlight" class="font-semibold" :class="item.isAlert ? 'text-danger' : 'text-text-2'">{{ item.highlight }}</b>

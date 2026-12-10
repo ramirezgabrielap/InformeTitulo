@@ -24,7 +24,7 @@ const { data: months, refresh: refreshMonths } = useFetch<string[]>('/api/tools/
 const { data: uploads, refresh: refreshUploads } = useFetch<{ rows: UploadListRow[], total: number }>(
   '/api/tools/data-uploads', { query, default: () => ({ rows: [], total: 0 }) })
 
-const monthOptions = computed(() => months.value.map(month => ({ value: month, label: formatMonth(month) })))
+const monthOptions = computed(() => months.value.map(month => ({ value: month, label: capitalize(formatMonth(month)) })))
 const hasActiveFilters = computed(() => statusFilter.value !== '' || monthFilter.value !== '')
 const emptyMessage = computed(() =>
   hasActiveFilters.value ? 'Ninguna carga coincide con los filtros.' : 'Aún no hay cargas.')
