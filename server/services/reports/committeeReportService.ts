@@ -58,6 +58,7 @@ export async function getCommitteeReport(month?: string) {
     pending,
     evolution,
     paymentTypes: { ...paymentTypes, paidUnauthorized: current.unauthorized, paidAuthorized: paymentTypes.paid - current.unauthorized },
+    unauthorizedProducts: current.rows.length,
     topBrands: rankBrands(current, previous),
     topProducts: rankProducts(current, previous),
     movements: previous ? getMovements(current.rows, previous.rows) : null

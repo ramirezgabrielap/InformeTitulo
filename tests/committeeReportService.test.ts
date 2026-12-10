@@ -103,6 +103,7 @@ describe('getCommitteeReport', () => {
       { name: 'Nubetec', unauthorizedProducts: 1, installations: 150, share: 75, previous: 100 },
       { name: 'Orbisoft', unauthorizedProducts: 1, installations: 50, share: 25, previous: 50 }
     ])
+    expect(report.unauthorizedProducts).toBe(2)
     expect(report.topProducts).toEqual([
       { name: 'Visor', brand: 'Nubetec', installations: 150, share: 75, previous: 100 },
       { name: 'Orbis Sync', brand: 'Orbisoft', installations: 50, share: 25, previous: null }
