@@ -8,6 +8,7 @@ import {
   findUploadById, insertFailedUpload, insertSucceededUpload, listUploadMonths, listUploadsPage, markUploadDeleted
 } from '../../repositories/dataUploadRepository'
 import { listProductNames } from '../../repositories/productRepository'
+import { toMonthKey } from '../../utils/monthKey'
 import {
   countMissingProducts, listSnapshotPage, listSnapshotProductNames, summarizeUpload
 } from '../../repositories/uploadedInstallationRepository'
@@ -88,7 +89,7 @@ export async function getUploads({ page, pageSize, status, month }: DataUploadLi
 
 export async function getUploadMonths() {
   const dates = await listUploadMonths()
-  return [...new Set(dates.map(({ dataDate }) => dataDate.toISOString().slice(0, 7)))]
+  return [...new Set(dates.map(({ dataDate }) => toMonthKey(dataDate)))]
 }
 
 export async function getLatestUpload() {

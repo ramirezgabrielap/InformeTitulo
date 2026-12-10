@@ -156,3 +156,10 @@ Ejecutar: `npm test`. Cobertura de `server/services/` (meta: 60 %): `npm run tes
 | CP-148 | `dashboardService.test.ts` | Sin cargas; luego una fallida y una eliminada subida después | `getFailedUpload` | `null` sin cargas; con la eliminada más nueva, entrega la fallida |
 | CP-149 | `brandReportService.test.ts` | Marca Licen, marca externa, marca gratuita y marca pendiente (sin administración) con Pago 30 | `getBrandReport` | 3 marcas, 1 sin especialista; la pendiente no aparece en el Top |
 | CP-150 | `userService.test.ts` | Usuario básico con una carga a su nombre | `deleteUser` | Error "tiene cargas"; el usuario se mantiene |
+| CP-151 | `monthlyCloseService.test.ts` | Solo una carga fallida | `listMonthlyCloses` y `findMonthlyClose('2026-11')` | Sin cierres y `null` |
+| CP-152 | `monthlyCloseService.test.ts` | Cargas exitosas del 17-11, 28-10, 03-11 y 05-10, subidas en ese orden | `listMonthlyCloses` y `findMonthlyClose('2026-11')` | Cierres de noviembre (17-11) y octubre (28-10), del más nuevo al más antiguo |
+| CP-153 | `monthlyCloseService.test.ts` | Noviembre con una exitosa (03-11), una fallida (20-11) y una eliminada (25-11) | `listMonthlyCloses` | El cierre de noviembre es la del 03-11 |
+| CP-154 | `monthlyCloseService.test.ts` | Cierres de diciembre 2025 y enero 2026 | `findPreviousMonthlyClose('2026-01')` | Cierre de diciembre 2025 |
+| CP-155 | `monthlyCloseService.test.ts` | Cierres de septiembre y noviembre, sin cargas en octubre | `findPreviousMonthlyClose('2026-11')` | `null` (deltas "—") |
+| CP-156 | `monthlyCloseService.test.ts` | Cierres de noviembre 2025, septiembre 2026 y noviembre 2026 | `listMonthlyCloseSeries('2026-11')` | 12 meses de diciembre 2025 a noviembre 2026; solo septiembre y noviembre con cierre |
+| CP-157 | `monthlyCloseService.test.ts` | Hoy 09-12-2026 | `isPreliminaryMonth` | Diciembre 2026 es preliminar; noviembre 2026 no |

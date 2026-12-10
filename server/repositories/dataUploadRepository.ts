@@ -54,6 +54,11 @@ export async function findPreviousSucceededUploadId(dataDate: Date) {
   return upload?.id ?? null
 }
 
+export async function listSucceededUploads() {
+  const prisma = await getPrisma()
+  return prisma.dataUpload.findMany({ where: { status: 'SUCCEEDED' }, orderBy: LATEST_FIRST, select: { id: true, dataDate: true } })
+}
+
 export async function findSucceededUploadByDate(dataDate: Date) {
   const prisma = await getPrisma()
   return prisma.dataUpload.findFirst({ where: { status: 'SUCCEEDED', dataDate }, select: { id: true } })
