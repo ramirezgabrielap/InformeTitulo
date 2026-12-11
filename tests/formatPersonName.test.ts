@@ -21,4 +21,10 @@ describe('formatPersonName', () => {
 
     expect(user.name).toBe('Juan Dinamarca')
   })
+
+  it('CP-188: con una sigla, la respeta salvo que todo el nombre venga en mayúsculas', () => {
+    expect(formatPersonName('temporal QA')).toBe('Temporal QA')
+    expect(formatPersonName('soporte TI de la sede')).toBe('Soporte TI de la Sede')
+    expect(formatPersonName('ANA PÉREZ')).toBe('Ana Pérez')
+  })
 })

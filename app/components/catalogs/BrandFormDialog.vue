@@ -2,7 +2,7 @@
 import { DialogDescription } from 'reka-ui'
 import { brandSchema } from '#shared/schemas/brandSchema'
 import type { BrandInput } from '#shared/schemas/brandSchema'
-import type { BrandAdministration, BrandRow, LogoChange, SpecialistRow } from '#shared/types/catalogs'
+import type { BrandRow, LogoChange, SpecialistRow } from '#shared/types/catalogs'
 
 const LOGO_TYPES = ['image/png', 'image/jpeg', 'image/webp']
 const MAX_LOGO_BYTES = 500 * 1024
@@ -27,8 +27,8 @@ const emit = defineEmits<{
 
 const isOpen = defineModel<boolean>('open', { required: true })
 
-const form = reactive({ name: '', administration: 'LICENSING' as BrandAdministration, specialistId: null as number | null })
-const fieldErrors = reactive({ name: '', specialistId: '', logo: '' })
+const form = reactive({ name: '', administration: '', specialistId: null as number | null })
+const fieldErrors = reactive({ name: '', administration: '', specialistId: '', logo: '' })
 const logo = reactive<LogoChange>({ file: null, isRemoved: false })
 const logoInput = useTemplateRef('logoInput')
 const filePreviewUrl = ref<string | null>(null)
@@ -57,15 +57,20 @@ watch(isOpen, (open) => {
   if (!open) return
   Object.assign(form, {
     name: props.brand?.name ?? '',
-    administration: props.brand?.administration ?? 'LICENSING',
+    administration: initialAdministration(),
     specialistId: props.brand?.specialist?.id ?? null
   })
-  Object.assign(fieldErrors, { name: '', specialistId: '', logo: '' })
+  Object.assign(fieldErrors, { name: '', administration: '', specialistId: '', logo: '' })
   Object.assign(logo, { file: null, isRemoved: false })
   setFilePreview(null)
 })
 
 onBeforeUnmount(() => setFilePreview(null))
+
+function initialAdministration() {
+  if (!props.brand) return 'LICENSING'
+  return props.brand.administration ?? (props.brand.isFree ? 'LICENSING' : '')
+}
 
 function setFilePreview(file: File | null) {
   if (filePreviewUrl.value) URL.revokeObjectURL(filePreviewUrl.value)
@@ -97,8 +102,14 @@ function removeLogo() {
 }
 
 function submit() {
-  const result = brandSchema.safeParse({ ...form, specialistId: isFree.value ? null : form.specialistId })
-  fieldErrors.name = result.success ? '' : result.error.issues.find(issue => issue.path[0] === 'name')?.message ?? ''
+  const result = brandSchema.safeParse({
+    ...form,
+    administration: form.administration || undefined,
+    specialistId: isFree.value ? null : form.specialistId
+  })
+  const issues = result.success ? [] : result.error.issues
+  fieldErrors.name = issues.find(issue => issue.path[0] === 'name')?.message ?? ''
+  fieldErrors.administration = issues.find(issue => issue.path[0] === 'administration')?.message ?? ''
   fieldErrors.specialistId = !isFree.value && isSpecialistRequired.value && form.specialistId === null
     ? 'Elige un especialista.'
     : ''
@@ -158,7 +169,7 @@ function submit() {
           <div v-if="isFree" class="mb-3.5">
             <span class="mb-1.5 block text-[12.5px] font-medium text-text-2">Administración</span>
             <div class="flex h-8 items-center justify-between rounded-sm border border-dashed border-[#D4D4D8] px-2.5">
-              <AdministrationBadge :administration="form.administration" is-free />
+              <AdministrationBadge :administration="null" is-free />
               <span class="text-[11.5px] text-text-3">Automático: todos sus productos son Free</span>
             </div>
           </div>
@@ -167,7 +178,8 @@ function submit() {
               Administración<span class="ml-0.5 text-orange">*</span>
             </span>
             <SegmentedControl v-model="form.administration" label="Administración" :options="ADMINISTRATION_OPTIONS" />
-            <p class="mt-[5px] text-[11.5px] text-text-3">
+            <p v-if="fieldErrors.administration" class="mt-[5px] text-[11.5px] text-danger">{{ fieldErrors.administration }}</p>
+            <p v-else class="mt-[5px] text-[11.5px] text-text-3">
               Si todos los productos de la marca son Free, se marca como “Gratuita” automáticamente.
             </p>
           </div>

@@ -28,7 +28,7 @@ const tiles = computed(() => {
     {
       icon: Package,
       count: values.pendingProducts,
-      label: 'Productos pendientes de clasificación',
+      label: values.pendingProducts === 1 ? 'Producto pendiente de clasificación' : 'Productos pendientes de clasificación',
       action: 'Clasificar',
       to: { path: '/catalogs/products', query: { classification: 'pending' } }
     }

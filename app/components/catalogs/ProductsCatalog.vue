@@ -161,7 +161,7 @@ function deleteProduct() {
       :is-working="isWorking"
       @confirm="deleteProduct"
     >
-      Se eliminará <b class="font-semibold text-text">{{ editingProduct?.name }}</b>. Esta acción no se puede deshacer.
+      Se eliminará <b class="font-semibold text-text">{{ editingProduct?.name }}</b> junto con sus instalaciones en todas las cargas, y los indicadores de los meses anteriores se recalcularán sin él. Esta acción no se puede deshacer.
     </ConfirmDialog>
   </div>
 </template>

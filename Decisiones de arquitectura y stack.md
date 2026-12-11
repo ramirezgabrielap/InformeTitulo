@@ -117,7 +117,7 @@ Resumen de lo acordado al definir el stack tecnológico. Documento completo con 
     - siempre se escribe dos veces, y la confirmación debe coincidir;
     - al editar, la contraseña es opcional.
   - **Nombres y orden (20-11-2026):**
-    - `shared/utils/formatPersonName.ts` guarda los nombres con mayúscula inicial y deja en minúscula las partículas (de, del, la, las, los, y). Se aplica en el esquema, así que vale igual en la pantalla y en el servidor.
+    - `shared/utils/formatPersonName.ts` guarda los nombres con mayúscula inicial y deja en minúscula las partículas (de, del, la, las, los, y). **Siglas (11-12-2026, observación CPE-230):** una palabra de 2 o 3 letras toda en mayúsculas que no sea partícula se conserva ("Temporal QA"), salvo que todo el nombre venga en mayúsculas ("ANA PÉREZ" → "Ana Pérez"). Se aplica en el esquema, así que vale igual en la pantalla y en el servidor.
     - `getUsers()` ordena con `localeCompare` en español, porque SQLite ordena por código de carácter y dejaba al final los nombres en minúscula o con acento.
     - Los nombres que ya estaban guardados se corrigieron una vez ("juan Dinamarca" → "Juan Dinamarca").
   - **Pantallas:** el listado se pide con `useFetch`. TanStack Query se agregará cuando una pantalla lo necesite (YAGNI).
