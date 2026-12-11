@@ -1,22 +1,51 @@
 <script setup lang="ts">
-import type { SpecialistLoad } from '#shared/types/reports'
+import type { SpecialistLoad, UnassignedLoad } from '#shared/types/reports'
 
 const props = defineProps<{
   specialists: SpecialistLoad[]
+  withoutSpecialist: UnassignedLoad
   totalBrands: number
   totalPaidInstallations: number
 }>()
+
+interface LoadRow {
+  key: string
+  label: string
+  brands: number
+  paidInstallations: number
+  isUnassigned: boolean
+}
 
 const BAR_SHARE = 72
 
 const { tooltip, showTooltip, hideTooltip } = useChartTooltip()
 
+const rows = computed<LoadRow[]>(() => {
+  const specialistRows = props.specialists.map(specialist => ({
+    key: specialist.email,
+    label: `${specialist.name} ${specialist.lastName}`,
+    brands: specialist.brands,
+    paidInstallations: specialist.paidInstallations,
+    isUnassigned: false
+  }))
+  const { externalBrands, pendingBrands, externalPaidInstallations, pendingPaidInstallations } = props.withoutSpecialist
+  if (!externalBrands && !pendingBrands) return specialistRows
+  return [...specialistRows, {
+    key: 'without-specialist',
+    label: 'Sin especialista',
+    brands: externalBrands + pendingBrands,
+    paidInstallations: externalPaidInstallations + pendingPaidInstallations,
+    isUnassigned: true
+  }]
+})
+
 const columns = computed(() => [
   {
-    title: 'Marcas asignadas',
+    title: 'Marcas',
     unit: 'marcas',
     total: props.totalBrands,
-    getValue: (specialist: SpecialistLoad) => specialist.brands,
+    getValue: (row: LoadRow) => row.brands,
+    describeUnassigned: () => `${formatNumber(props.withoutSpecialist.externalBrands)} externas + ${formatNumber(props.withoutSpecialist.pendingBrands)} pendientes de clasificación`,
     barClass: 'bg-blue group-hover:bg-blue-hover',
     trackClass: 'rounded pl-1',
     isFirst: true
@@ -25,18 +54,21 @@ const columns = computed(() => [
     title: 'Instalaciones “Pago”',
     unit: 'instalaciones “Pago”',
     total: props.totalPaidInstallations,
-    getValue: (specialist: SpecialistLoad) => specialist.paidInstallations,
+    getValue: (row: LoadRow) => row.paidInstallations,
+    describeUnassigned: () => `${formatNumber(props.withoutSpecialist.externalPaidInstallations)} de externas + ${formatNumber(props.withoutSpecialist.pendingPaidInstallations)} de pendientes`,
     barClass: 'bg-[#0B4F7C] group-hover:bg-[#083D60]',
     trackClass: 'ml-4 border-l border-line pl-5',
     isFirst: false
   }
 ].map(column => ({
   ...column,
-  max: Math.max(0, ...props.specialists.map(column.getValue))
+  max: Math.max(0, ...rows.value.map(column.getValue))
 })))
 
-function fullName(specialist: SpecialistLoad) {
-  return `${specialist.name} ${specialist.lastName}`
+function describe(column: typeof columns.value[number], row: LoadRow) {
+  const value = column.getValue(row)
+  const summary = `${formatNumber(value)} ${column.unit} · ${formatPercent(value, column.total)} del total`
+  return row.isUnassigned ? `${summary} (${column.describeUnassigned()})` : summary
 }
 </script>
 
@@ -53,28 +85,27 @@ function fullName(specialist: SpecialistLoad) {
       <span class="text-text-3">{{ formatNumber(column.total) }} en total</span>
     </div>
 
-    <template v-for="specialist in specialists" :key="specialist.email">
-      <div class="truncate pr-3.5 text-right text-[12.5px] text-text-2" :title="fullName(specialist)">
-        {{ fullName(specialist) }}
+    <template v-for="row in rows" :key="row.key">
+      <div class="truncate pr-3.5 text-right text-[12.5px]" :class="row.isUnassigned ? 'text-text-3 italic' : 'text-text-2'" :title="row.label">
+        {{ row.label }}
       </div>
       <div
         v-for="column in columns"
         :key="column.title"
         class="group flex h-6 items-center gap-2 hover:bg-[#FAFAFB]"
         :class="column.trackClass"
-        @mousemove="showTooltip($event, fullName(specialist),
-                                `${formatNumber(column.getValue(specialist))} ${column.unit} · ${formatPercent(column.getValue(specialist), column.total)} del total`)"
+        @mousemove="showTooltip($event, row.label, describe(column, row))"
         @mouseleave="hideTooltip"
       >
-        <template v-if="column.getValue(specialist)">
+        <template v-if="column.getValue(row)">
           <div
             class="h-3.5 min-w-[3px] rounded-r"
-            :class="column.barClass"
-            :style="{ width: `${(column.getValue(specialist) / column.max) * BAR_SHARE}%` }"
+            :class="row.isUnassigned ? 'bg-[#C9C9CF]' : column.barClass"
+            :style="{ width: `${(column.getValue(row) / column.max) * BAR_SHARE}%` }"
           />
           <span class="shrink-0 whitespace-nowrap text-text-2 tabular-nums">
-            {{ formatNumber(column.getValue(specialist)) }}
-            <em class="ml-1 text-text-3 not-italic">{{ formatPercent(column.getValue(specialist), column.total) }}</em>
+            {{ formatNumber(column.getValue(row)) }}
+            <em class="ml-1 text-text-3 not-italic">{{ formatPercent(column.getValue(row), column.total) }}</em>
           </span>
         </template>
         <span v-else-if="column.isFirst" class="font-semibold text-danger">Sin marcas</span>

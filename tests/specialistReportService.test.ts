@@ -67,7 +67,14 @@ describe('getSpecialistReport', () => {
   it('CP-87: sin especialistas, entrega los totales en cero', async () => {
     const report = await getSpecialistReport()
 
-    expect(report).toEqual({ latestDate: null, withoutBrands: 0, totalBrands: 0, totalPaidInstallations: 0, specialists: [] })
+    expect(report).toEqual({
+      latestDate: null,
+      withoutBrands: 0,
+      totalBrands: 0,
+      totalPaidInstallations: 0,
+      specialists: [],
+      withoutSpecialist: { externalBrands: 0, pendingBrands: 0, externalPaidInstallations: 0, pendingPaidInstallations: 0 }
+    })
   })
 
   it('CP-190: informa la fecha de la última carga exitosa, o null sin cargas', async () => {
@@ -80,5 +87,27 @@ describe('getSpecialistReport', () => {
     const { latestDate } = await getSpecialistReport()
 
     expect(latestDate).toEqual(new Date('2026-11-01T00:00:00Z'))
+  })
+
+  it('CP-191: suma en Sin especialista las marcas externas y las pendientes con Pago, y las incluye en los totales', async () => {
+    const ana = await createSpecialistId('Ana', 'Rojas')
+    await createBrandRecord('Nubetec', ana, [['PAID', 100]])
+    const addBrand = async (name: string, administration: 'EXTERNAL' | null, products: [PaymentType | null, number][]) => {
+      const brand = await prisma.brand.create({ data: { name, administration } })
+      for (const [index, [paymentType, installations]] of products.entries()) {
+        const product = await prisma.product.create({ data: { name: `${name} ${index + 1}`, brandId: brand.id, paymentType } })
+        await addUploadedInstallations(prisma, product.id, installations)
+      }
+    }
+    await addBrand('Externa con Pago', 'EXTERNAL', [['PAID', 60]])
+    await addBrand('Externa sin Pago', 'EXTERNAL', [['FREEMIUM', 30]])
+    await addBrand('Pendiente con Pago', null, [['PAID', 25], [null, 5]])
+    await addBrand('Pendiente sin clasificar', null, [[null, 80]])
+    await addBrand('Gratuita', null, [['FREE', 500]])
+
+    const report = await getSpecialistReport()
+
+    expect(report.withoutSpecialist).toEqual({ externalBrands: 2, pendingBrands: 1, externalPaidInstallations: 60, pendingPaidInstallations: 25 })
+    expect(report).toMatchObject({ totalBrands: 4, totalPaidInstallations: 185 })
   })
 })

@@ -24,6 +24,13 @@ export interface ProductChangeGroup {
   total: number
 }
 
+export interface UnassignedLoad {
+  externalBrands: number
+  pendingBrands: number
+  externalPaidInstallations: number
+  pendingPaidInstallations: number
+}
+
 export interface SpecialistLoad {
   name: string
   lastName: string

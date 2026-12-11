@@ -35,6 +35,7 @@ const stats = computed<StatItem[]>(() => {
         <ReportCard title="Carga por especialista">
           <SpecialistLoadChart
             :specialists="report.specialists"
+            :without-specialist="report.withoutSpecialist"
             :total-brands="report.totalBrands"
             :total-paid-installations="report.totalPaidInstallations"
           />
