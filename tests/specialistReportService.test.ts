@@ -67,6 +67,18 @@ describe('getSpecialistReport', () => {
   it('CP-87: sin especialistas, entrega los totales en cero', async () => {
     const report = await getSpecialistReport()
 
-    expect(report).toEqual({ withoutBrands: 0, totalBrands: 0, totalPaidInstallations: 0, specialists: [] })
+    expect(report).toEqual({ latestDate: null, withoutBrands: 0, totalBrands: 0, totalPaidInstallations: 0, specialists: [] })
+  })
+
+  it('CP-190: informa la fecha de la última carga exitosa, o null sin cargas', async () => {
+    expect((await getSpecialistReport()).latestDate).toBeNull()
+    const brand = await prisma.brand.create({ data: { name: 'Nubetec', administration: 'EXTERNAL' } })
+    const product = await prisma.product.create({ data: { name: 'Visor', brandId: brand.id, paymentType: 'PAID' } })
+    await addUploadedInstallations(prisma, product.id, 10, '2026-11-01')
+    await addUploadedInstallations(prisma, product.id, 20, '2026-12-01', 'FAILED')
+
+    const { latestDate } = await getSpecialistReport()
+
+    expect(latestDate).toEqual(new Date('2026-11-01T00:00:00Z'))
   })
 })

@@ -111,6 +111,18 @@ describe('getBrandReport', () => {
   it('CP-84: sin marcas, entrega todo en cero y el top vacío', async () => {
     const report = await getBrandReport()
 
-    expect(report).toEqual({ brands: 0, licensing: 0, external: 0, free: 0, withoutSpecialist: 0, topPaidBrands: [] })
+    expect(report).toEqual({ latestDate: null, brands: 0, licensing: 0, external: 0, free: 0, withoutSpecialist: 0, topPaidBrands: [] })
+  })
+
+  it('CP-189: informa la fecha de la última carga exitosa, o null sin cargas', async () => {
+    expect((await getBrandReport()).latestDate).toBeNull()
+    await createBrandRecord('Nubetec', [{ paymentType: 'PAID', installations: 300 }])
+    const product = await prisma.product.findFirstOrThrow()
+    await addUploadedInstallations(prisma, product.id, 900, '2026-11-01')
+    await addUploadedInstallations(prisma, product.id, 50, '2026-11-25', 'DELETED')
+
+    const { latestDate } = await getBrandReport()
+
+    expect(latestDate).toEqual(new Date('2026-11-17T00:00:00Z'))
   })
 })

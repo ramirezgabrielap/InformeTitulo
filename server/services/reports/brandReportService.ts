@@ -1,5 +1,5 @@
 import { listBrands } from '../../repositories/brandRepository'
-import { findLatestSucceededUploadId } from '../../repositories/dataUploadRepository'
+import { findLatestSucceededUpload } from '../../repositories/dataUploadRepository'
 import { sumInstallationsByBrand } from '../../repositories/uploadedInstallationRepository'
 import { isWithoutSpecialist } from '../brands/brandService'
 import { compareSpanish } from '../compareSpanish'
@@ -7,7 +7,8 @@ import { compareSpanish } from '../compareSpanish'
 const TOP_BRANDS = 10
 
 export async function getBrandReport() {
-  const dataUploadId = await findLatestSucceededUploadId()
+  const latest = await findLatestSucceededUpload()
+  const dataUploadId = latest?.id ?? null
   const [allBrands, paidInstallations] = await Promise.all([
     listBrands(),
     sumInstallationsByBrand(dataUploadId, { paymentType: 'PAID' })
@@ -25,6 +26,7 @@ export async function getBrandReport() {
     .slice(0, TOP_BRANDS)
 
   return {
+    latestDate: latest?.dataDate ?? null,
     brands: brands.length,
     licensing: managedBrands.filter(brand => brand.administration === 'LICENSING').length,
     external: managedBrands.filter(brand => brand.administration === 'EXTERNAL').length,

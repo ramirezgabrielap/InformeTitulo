@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatDataDate } from '#shared/utils/formatUploadNumber'
 import { TagX, User } from '@lucide/vue'
 import type { StatItem } from '../common/StatsStrip.vue'
 
@@ -23,7 +24,8 @@ const stats = computed<StatItem[]>(() => {
   <div>
     <PageHeader title="Especialistas">
       <template #actions>
-        <ExportPdfButton v-if="report" report="specialists" />
+        <ReportPeriod v-if="report" :latest-date="report.latestDate" />
+        <ExportPdfButton v-if="report" report="specialists" :period="report.latestDate ? formatDataDate(report.latestDate) : undefined" />
       </template>
     </PageHeader>
     <StatsStrip :items="stats" is-large />
