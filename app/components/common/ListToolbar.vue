@@ -35,6 +35,7 @@ const search = defineModel<string>('search', { default: '' })
       Limpiar filtros
     </button>
     <span class="flex-1" />
+    <slot name="end" />
     <span v-if="placeholder && search.trim()" class="text-xs text-text-3">
       {{ formatNumber(matchCount ?? 0) }} {{ matchCount === 1 ? 'coincidencia' : 'coincidencias' }}
     </span>

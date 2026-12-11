@@ -122,3 +122,23 @@ model Setting {
   value     Int
   updatedAt DateTime @updatedAt
 }
+
+enum AuditSection {
+  DATA_UPLOAD
+  PRODUCTS
+  BRANDS
+  SPECIALISTS
+  USERS
+  PARAMETERS
+  EXPORTS
+}
+
+model AuditLog {
+  id        Int          @id @default(autoincrement())
+  createdAt DateTime     @default(now())
+  userName  String
+  section   AuditSection
+  action    String
+
+  @@index([createdAt])
+}

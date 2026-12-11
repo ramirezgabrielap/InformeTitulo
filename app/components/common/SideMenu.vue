@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
 import {
-  ChartColumn, ChartPie, LayoutDashboard, Package, Presentation,
+  BookOpen, ChartColumn, ChartPie, LayoutDashboard, Package, Presentation,
   Tag, Upload, User, UserCog, Users
 } from '@lucide/vue'
 
@@ -40,7 +40,8 @@ const groups: MenuGroup[] = [
   {
     label: 'Herramientas',
     items: [
-      { label: 'Carga de datos', to: '/tools/data-upload', icon: Upload }
+      { label: 'Carga de datos', to: '/tools/data-upload', icon: Upload },
+      { label: 'Bitácora', to: '/tools/audit-log', icon: BookOpen }
     ]
   }
 ]
