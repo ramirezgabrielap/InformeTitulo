@@ -6,5 +6,7 @@ export default defineEventHandler(async (event) => {
     && !pathname.startsWith('/api/_auth/')
     && !PUBLIC_API_PATHS.includes(pathname)
 
-  if (isProtectedApi) await requireUserSession(event)
+  if (!isProtectedApi) return
+  if (!getCookie(event, useRuntimeConfig().session.name)) throw createError({ status: 401, message: 'Unauthorized' })
+  await requireUserSession(event)
 })
