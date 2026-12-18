@@ -16,7 +16,7 @@ const isOpen = defineModel<boolean>('open', { required: true })
 const inputValue = ref('')
 const fieldError = ref('')
 
-const parsedValue = computed(() => settingValueSchema.safeParse({ value: inputValue.value.trim() === '' ? Number.NaN : Number(inputValue.value) }))
+const parsedValue = computed(() => settingValueSchema.safeParse({ value: parseWholeNumber(inputValue.value) }))
 
 watch(isOpen, (open) => {
   if (!open) return
