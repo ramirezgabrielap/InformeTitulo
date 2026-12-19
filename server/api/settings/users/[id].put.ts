@@ -5,7 +5,7 @@ import { describeUserUpdate } from '../../../services/auditLog/auditActions'
 export default defineEventHandler(async (event) => {
   await requireAdmin(event)
   const id = getIdParam(event)
-  const input = await readValidatedBody(event, updateUserSchema.parse)
+  const input = parseInput(updateUserSchema, await readBody(event))
   try {
     const action = await describeUserUpdate(id, input)
     const user = await updateUser(id, input)

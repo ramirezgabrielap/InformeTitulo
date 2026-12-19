@@ -6,7 +6,7 @@ export default defineEventHandler(async (event) => {
   await requireAdmin(event)
   const key = settingKeySchema.safeParse(getRouterParam(event, 'key'))
   if (!key.success) throw createError({ status: 404, message: 'El parámetro no existe.' })
-  const { value } = await readValidatedBody(event, settingValueSchema.parse)
+  const { value } = parseInput(settingValueSchema, await readBody(event))
   try {
     const action = await describeSettingUpdate(key.data, value)
     const setting = await updateSetting(key.data, value)

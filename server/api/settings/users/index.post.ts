@@ -4,7 +4,7 @@ import { describeUserCreation } from '../../../services/auditLog/auditActions'
 
 export default defineEventHandler(async (event) => {
   await requireAdmin(event)
-  const input = await readValidatedBody(event, createUserSchema.parse)
+  const input = parseInput(createUserSchema, await readBody(event))
   try {
     const user = await createUser(input)
     await recordAuditAction(event, 'USERS', describeUserCreation(input))

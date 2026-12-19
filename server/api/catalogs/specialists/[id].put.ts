@@ -4,7 +4,7 @@ import { describeSpecialistUpdate } from '../../../services/auditLog/auditAction
 
 export default defineEventHandler(async (event) => {
   const id = getIdParam(event)
-  const input = await readValidatedBody(event, specialistSchema.parse)
+  const input = parseInput(specialistSchema, await readBody(event))
   try {
     const action = await describeSpecialistUpdate(id, input)
     const specialist = await updateSpecialist(id, input)

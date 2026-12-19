@@ -2,6 +2,6 @@ import { dataUploadListQuerySchema } from '../../../../shared/schemas/dataUpload
 import { getUploads } from '../../../services/dataUploads/dataUploadService'
 
 export default defineEventHandler(async (event) => {
-  const query = await getValidatedQuery(event, dataUploadListQuerySchema.parse)
+  const query = parseInput(dataUploadListQuerySchema, getQuery(event))
   return getUploads(query)
 })

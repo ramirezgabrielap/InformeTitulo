@@ -3,7 +3,7 @@ import { getUploadSnapshot } from '../../../../services/dataUploads/dataUploadSe
 
 export default defineEventHandler(async (event) => {
   const id = getIdParam(event)
-  const query = await getValidatedQuery(event, snapshotQuerySchema.parse)
+  const query = parseInput(snapshotQuerySchema, getQuery(event))
   try {
     return await getUploadSnapshot(id, query)
   } catch (error) {

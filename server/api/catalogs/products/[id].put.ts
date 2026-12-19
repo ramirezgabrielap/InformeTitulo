@@ -4,7 +4,7 @@ import { describeProductUpdate } from '../../../services/auditLog/auditActions'
 
 export default defineEventHandler(async (event) => {
   const id = getIdParam(event)
-  const input = await readValidatedBody(event, productSchema.parse)
+  const input = parseInput(productSchema, await readBody(event))
   try {
     const action = await describeProductUpdate(id, input)
     const product = await updateProduct(id, input)
