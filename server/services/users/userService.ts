@@ -1,7 +1,7 @@
 import type { CreateUserInput, UpdateUserInput } from '../../../shared/schemas/userSchema'
 import { countUploadsByUser } from '../../repositories/dataUploadRepository'
 import {
-  deleteUserById, findUserByEmail, findUserById, insertUser, listUsers, updateUserById
+  countAdmins, deleteUserById, findUserByEmail, findUserById, insertUser, listUsers, updateUserById
 } from '../../repositories/userRepository'
 import { passwordHasher } from '../../utils/passwordHasher'
 import { compareSpanish } from '../compareSpanish'
@@ -15,6 +15,12 @@ export async function getUsers() {
 export async function createUser({ name, email, password }: CreateUserInput) {
   await ensureEmailIsFree(email)
   return insertUser({ name, email, passwordHash: await passwordHasher.make(password) })
+}
+
+export async function createFirstAdmin({ name, email, password }: CreateUserInput) {
+  if (await countAdmins() > 0) throw new ServiceError('adminExists', 'Ya existe un administrador.')
+  await ensureEmailIsFree(email)
+  return insertUser({ name, email, passwordHash: await passwordHasher.make(password) }, true)
 }
 
 export async function updateUser(id: number, { name, email, password }: UpdateUserInput) {

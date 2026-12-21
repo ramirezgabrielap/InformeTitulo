@@ -29,9 +29,14 @@ export async function listUsers() {
   return prisma.user.findMany({ select: PUBLIC_USER_FIELDS })
 }
 
-export async function insertUser(user: NewUser) {
+export async function countAdmins() {
   const prisma = await getPrisma()
-  return prisma.user.create({ data: { ...user, isAdmin: false }, select: PUBLIC_USER_FIELDS })
+  return prisma.user.count({ where: { isAdmin: true } })
+}
+
+export async function insertUser(user: NewUser, isAdmin = false) {
+  const prisma = await getPrisma()
+  return prisma.user.create({ data: { ...user, isAdmin }, select: PUBLIC_USER_FIELDS })
 }
 
 export async function updateUserById(id: number, changes: UserChanges) {

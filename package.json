@@ -11,6 +11,7 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev && prisma generate",
     "db:seed": "prisma db seed",
+    "user:create-admin": "tsx prisma/createAdmin.ts",
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {

@@ -16,7 +16,8 @@ const STATUS_BY_REASON: Record<ServiceErrorReason, number> = {
   uploadBlocked: 400,
   uploadNotDeletable: 409,
   uploadInUse: 409,
-  hasUploads: 409
+  hasUploads: 409,
+  adminExists: 409
 }
 
 export function toHttpError(error: unknown) {

@@ -50,7 +50,7 @@ CENCOmpliance/
 │   └── utils/                   ← funciones comunes del servidor (requireAdmin, getIdParam…)
 ├── shared/schemas/              ← esquemas Zod usados por pantallas y servidor
 ├── shared/types/                ← tipos compartidos (usuario de la sesión)
-├── prisma/                      ← schema.prisma, migraciones y seed (datos simulados)
+├── prisma/                      ← schema.prisma, migraciones, seed (datos simulados) y createAdmin.ts (primera administradora)
 ├── tests/                       ← pruebas de la lógica de negocio
 └── data/                        ← base SQLite local (no se versiona)
 ```

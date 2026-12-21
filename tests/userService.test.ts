@@ -1,7 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { PrismaClient } from '../server/generated/prisma/client'
 import type { ServiceError } from '../server/services/serviceError'
-import { createUser, deleteUser, getUsers, updateUser } from '../server/services/users/userService'
+import { createFirstAdmin, createUser, deleteUser, getUsers, updateUser } from '../server/services/users/userService'
 import { passwordHasher } from '../server/utils/passwordHasher'
 import { createTestDatabase } from './helpers/createTestDatabase'
 
@@ -43,6 +43,25 @@ describe('getUsers', () => {
 
     expect((await getUsers()).map(user => user.name))
       .toEqual(['Admin', 'Álvaro Soto', 'Básica', 'beatriz Ruiz', 'Zoe Paz'])
+  })
+})
+
+describe('createFirstAdmin', () => {
+  const firstAdmin = { name: 'Primera', email: 'primera@example.com', password: 'clave5678', passwordConfirmation: 'clave5678' }
+
+  it('CP-196: con la base sin administradores, crea la administradora con la contraseña en hash', async () => {
+    await prisma.user.deleteMany()
+
+    const admin = await createFirstAdmin(firstAdmin)
+
+    const saved = await prisma.user.findUniqueOrThrow({ where: { id: admin.id } })
+    expect(saved.isAdmin).toBe(true)
+    expect(await passwordHasher.verify(saved.passwordHash, 'clave5678')).toBe(true)
+  })
+
+  it('CP-197: si ya existe un administrador, no crea otro', async () => {
+    await expectServiceError(createFirstAdmin(firstAdmin), 'adminExists')
+    expect(await prisma.user.count()).toBe(2)
   })
 })
 
