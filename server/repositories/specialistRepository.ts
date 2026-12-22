@@ -1,12 +1,14 @@
+import type { Prisma } from '../generated/prisma/client'
 import { getPrisma } from '../utils/database'
+import { NON_FREE_BRAND } from './brandRepository'
 
 const SPECIALIST_FIELDS = {
   id: true,
   name: true,
   lastName: true,
   email: true,
-  brands: { select: { id: true, name: true }, orderBy: { name: 'asc' } }
-} as const
+  brands: { where: NON_FREE_BRAND, select: { id: true, name: true }, orderBy: { name: 'asc' } }
+} satisfies Prisma.SpecialistSelect
 
 interface SpecialistData {
   name: string

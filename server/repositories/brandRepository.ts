@@ -1,7 +1,7 @@
 import type { Administration, Prisma } from '../generated/prisma/client'
 import { getPrisma } from '../utils/database'
 
-const NON_FREE_BRAND: Prisma.BrandWhereInput = {
+export const NON_FREE_BRAND: Prisma.BrandWhereInput = {
   OR: [
     { products: { none: {} } },
     { products: { some: { OR: [{ paymentType: { not: 'FREE' } }, { paymentType: null }] } } }

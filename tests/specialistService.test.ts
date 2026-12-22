@@ -160,6 +160,31 @@ describe('getSpecialistIndicators', () => {
   })
 })
 
+describe('marcas que pasaron a ser gratuitas', () => {
+  it('CP-201: una marca asignada que quedó gratuita no cuenta en su especialista y permite guardar la ficha', async () => {
+    const ana = await createSpecialistRecord('Ana', 'Rojas', ANA.email)
+    await createBrand('Nubetec', ['PAID'], ana.id)
+    await createBrand('Librecod', ['FREE', 'FREE'], ana.id)
+
+    const specialist = (await getSpecialists())[0]!
+    const updated = await updateSpecialist(ana.id, { ...ANA, lastName: 'Rojas Díaz', brandIds: specialist.brands.map(brand => brand.id) })
+
+    expect(specialist.brands.map(brand => brand.name)).toEqual(['Nubetec'])
+    expect(updated).toMatchObject({ lastName: 'Rojas Díaz', brands: [{ name: 'Nubetec' }] })
+    expect(await getSpecialistIndicators()).toMatchObject({ assignedBrands: 1, assignableBrands: 1 })
+  })
+
+  it('CP-202: si la marca vuelve a tener un producto no gratuito, recupera a su especialista', async () => {
+    const ana = await createSpecialistRecord('Ana', 'Rojas', ANA.email)
+    const brandId = await createBrand('Librecod', ['FREE'], ana.id)
+    expect((await getSpecialists())[0]!.brands).toEqual([])
+
+    await prisma.product.updateMany({ where: { brandId }, data: { paymentType: 'PAID' } })
+
+    expect((await getSpecialists())[0]!.brands).toEqual([{ id: brandId, name: 'Librecod' }])
+  })
+})
+
 describe('getAssignableBrands', () => {
   it('CP-40: excluye las marcas con todos sus productos Free e incluye las sin productos o con pendientes, en orden', async () => {
     await createBrand('Librecod', ['FREE', 'FREE'])
