@@ -51,7 +51,7 @@ const checks = computed<CheckItem[]>(() => {
     : { isOk: true, text: 'No es idéntico a ninguna carga anterior' })
   if (result.newProducts) items.push({ isOk: false, text: `${formatNumber(result.newProducts)} ${result.newProducts === 1 ? 'producto nuevo quedará' : 'productos nuevos quedarán'} por clasificar` })
   if (result.newBrands) items.push({ isOk: false, text: `${formatNumber(result.newBrands)} ${result.newBrands === 1 ? 'marca nueva quedará' : 'marcas nuevas quedarán'} por clasificar` })
-  if (result.missingProducts) items.push({ isOk: false, text: `${formatNumber(result.missingProducts)} ${result.missingProducts === 1 ? 'producto' : 'productos'} de la última carga no vienen en este archivo` })
+  if (result.missingProducts) items.push({ isOk: false, text: `${formatNumber(result.missingProducts)} ${result.missingProducts === 1 ? 'producto de la última carga no viene' : 'productos de la última carga no vienen'} en este archivo` })
   return items
 })
 
