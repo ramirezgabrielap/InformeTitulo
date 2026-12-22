@@ -25,8 +25,10 @@ export interface ProductChangeGroup {
 }
 
 export interface UnassignedLoad {
+  licensingBrands: number
   externalBrands: number
   pendingBrands: number
+  licensingPaidInstallations: number
   externalPaidInstallations: number
   pendingPaidInstallations: number
 }
@@ -66,14 +68,17 @@ export interface CommitteeNewProduct {
   installations: number
 }
 
-export interface ManagementSpecialistRow {
-  name: string
+export interface ManagementBrandsSummary {
   licensingBrands: number
   externalBrands: number
   installations: number
   licensingUnauthorized: number
   externalUnauthorized: number
   unauthorized: number
+}
+
+export interface ManagementSpecialistRow extends ManagementBrandsSummary {
+  name: string
 }
 
 export interface ManagementExternalBrand {

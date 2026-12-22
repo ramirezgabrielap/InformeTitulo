@@ -1,6 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Administration, Authorization, PaymentType, PrismaClient } from '../server/generated/prisma/client'
 import { getManagementReport } from '../server/services/reports/managementReportService'
+import { deleteSpecialist } from '../server/services/specialists/specialistService'
 import { addUploadedInstallations } from './helpers/addUploadedInstallations'
 import { createTestDatabase } from './helpers/createTestDatabase'
 
@@ -101,7 +102,24 @@ describe('getManagementReport', () => {
       { name: 'Ana Pérez', licensingBrands: 1, externalBrands: 2, installations: 1030, licensingUnauthorized: 150, externalUnauthorized: 30, unauthorized: 180 },
       { name: 'Beto Soto', licensingBrands: 0, externalBrands: 0, installations: 0, licensingUnauthorized: 0, externalUnauthorized: 0, unauthorized: 0 }
     ])
-    expect(report.withoutSpecialist).toEqual({ externalBrands: 1, installations: 20, unauthorized: 20 })
+    expect(report.withoutSpecialist).toEqual({
+      licensingBrands: 0, externalBrands: 1, installations: 20, licensingUnauthorized: 0, externalUnauthorized: 20, unauthorized: 20
+    })
+  })
+
+  it('CP-199: al eliminar al especialista, su marca Administra Licen pasa a la fila Sin especialista y la tabla cuadra con el indicador', async () => {
+    const ana = await addSpecialist('Ana', 'Pérez')
+    await addProduct('Visor', await addBrand('Nubetec', 'LICENSING', ana), { [DECEMBER]: 180 })
+    await addProduct('Sombra Tool', await addBrand('Sombra', 'EXTERNAL'), { [DECEMBER]: 60 })
+
+    await deleteSpecialist(ana)
+    const report = (await getManagementReport())!
+
+    expect(report.specialists).toEqual([])
+    expect(report.withoutSpecialist).toEqual({
+      licensingBrands: 1, externalBrands: 1, installations: 240, licensingUnauthorized: 180, externalUnauthorized: 60, unauthorized: 240
+    })
+    expect(report.indicators.unauthorized).toBe(240)
   })
 
   it('CP-172: marcas externas con variación contra el cierre del mes anterior y brechas de gestión', async () => {

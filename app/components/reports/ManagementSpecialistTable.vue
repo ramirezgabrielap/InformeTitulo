@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { UserX } from '@lucide/vue'
-import type { ManagementSpecialistRow } from '#shared/types/reports'
+import type { ManagementBrandsSummary, ManagementSpecialistRow } from '#shared/types/reports'
 
 const props = defineProps<{
   specialists: ManagementSpecialistRow[]
-  withoutSpecialist: { externalBrands: number, installations: number, unauthorized: number }
+  withoutSpecialist: ManagementBrandsSummary
 }>()
 
 const LICENSING_COLOR = '#1376B8'
@@ -76,17 +76,18 @@ function breakdown(licensing: number, external: number) {
             Sin especialista
           </span>
         </td>
-        <td class="px-3 text-right text-text-3">—</td>
+        <td class="px-3 text-right tabular-nums" :class="{ 'text-text-3': !withoutSpecialist.licensingBrands }">{{ formatNumber(withoutSpecialist.licensingBrands) }}</td>
         <td class="px-3 text-right tabular-nums">{{ formatNumber(withoutSpecialist.externalBrands) }}</td>
         <td class="px-3 text-right tabular-nums">{{ formatNumber(withoutSpecialist.installations) }}</td>
         <td class="px-5">
           <div
             v-if="withoutSpecialist.unauthorized"
             class="flex h-2 overflow-hidden rounded bg-line-soft"
-            @mousemove="showTooltip($event, 'Sin especialista', breakdown(0, withoutSpecialist.unauthorized))"
+            @mousemove="showTooltip($event, 'Sin especialista', breakdown(withoutSpecialist.licensingUnauthorized, withoutSpecialist.externalUnauthorized))"
             @mouseleave="hideTooltip"
           >
-            <span class="h-full" :style="{ width: width(withoutSpecialist.unauthorized), background: EXTERNAL_COLOR }" />
+            <span class="h-full" :style="{ width: width(withoutSpecialist.licensingUnauthorized), background: LICENSING_COLOR }" />
+            <span class="h-full" :style="{ width: width(withoutSpecialist.externalUnauthorized), background: EXTERNAL_COLOR }" />
           </div>
         </td>
         <td class="px-3 text-right font-semibold tabular-nums">{{ formatNumber(withoutSpecialist.unauthorized) }}</td>

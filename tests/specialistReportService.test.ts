@@ -1,6 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { PaymentType, PrismaClient } from '../server/generated/prisma/client'
 import { getSpecialistReport } from '../server/services/reports/specialistReportService'
+import { deleteSpecialist } from '../server/services/specialists/specialistService'
 import { addUploadedInstallations } from './helpers/addUploadedInstallations'
 import { createTestDatabase } from './helpers/createTestDatabase'
 
@@ -73,7 +74,14 @@ describe('getSpecialistReport', () => {
       totalBrands: 0,
       totalPaidInstallations: 0,
       specialists: [],
-      withoutSpecialist: { externalBrands: 0, pendingBrands: 0, externalPaidInstallations: 0, pendingPaidInstallations: 0 }
+      withoutSpecialist: {
+        licensingBrands: 0,
+        externalBrands: 0,
+        pendingBrands: 0,
+        licensingPaidInstallations: 0,
+        externalPaidInstallations: 0,
+        pendingPaidInstallations: 0
+      }
     })
   })
 
@@ -107,7 +115,27 @@ describe('getSpecialistReport', () => {
 
     const report = await getSpecialistReport()
 
-    expect(report.withoutSpecialist).toEqual({ externalBrands: 2, pendingBrands: 1, externalPaidInstallations: 60, pendingPaidInstallations: 25 })
+    expect(report.withoutSpecialist).toEqual({
+      licensingBrands: 0,
+      externalBrands: 2,
+      pendingBrands: 1,
+      licensingPaidInstallations: 0,
+      externalPaidInstallations: 60,
+      pendingPaidInstallations: 25
+    })
     expect(report).toMatchObject({ totalBrands: 4, totalPaidInstallations: 185 })
+  })
+
+  it('CP-198: al eliminar al especialista, su marca Administra Licen pasa a Sin especialista y los totales no cambian', async () => {
+    const ana = await createSpecialistId('Ana', 'Rojas')
+    await createBrandRecord('Nubetec', ana, [['PAID', 180]])
+    const before = await getSpecialistReport()
+
+    await deleteSpecialist(ana)
+    const after = await getSpecialistReport()
+
+    expect(after.withoutSpecialist).toMatchObject({ licensingBrands: 1, licensingPaidInstallations: 180 })
+    expect([before.totalBrands, before.totalPaidInstallations]).toEqual([1, 180])
+    expect([after.totalBrands, after.totalPaidInstallations]).toEqual([1, 180])
   })
 })

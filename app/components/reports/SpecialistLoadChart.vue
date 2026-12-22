@@ -28,13 +28,17 @@ const rows = computed<LoadRow[]>(() => {
     paidInstallations: specialist.paidInstallations,
     isUnassigned: false
   }))
-  const { externalBrands, pendingBrands, externalPaidInstallations, pendingPaidInstallations } = props.withoutSpecialist
-  if (!externalBrands && !pendingBrands) return specialistRows
+  const {
+    licensingBrands, externalBrands, pendingBrands,
+    licensingPaidInstallations, externalPaidInstallations, pendingPaidInstallations
+  } = props.withoutSpecialist
+  const brands = licensingBrands + externalBrands + pendingBrands
+  if (!brands) return specialistRows
   return [...specialistRows, {
     key: 'without-specialist',
     label: 'Sin especialista',
-    brands: externalBrands + pendingBrands,
-    paidInstallations: externalPaidInstallations + pendingPaidInstallations,
+    brands,
+    paidInstallations: licensingPaidInstallations + externalPaidInstallations + pendingPaidInstallations,
     isUnassigned: true
   }]
 })
@@ -45,7 +49,7 @@ const columns = computed(() => [
     unit: 'marcas',
     total: props.totalBrands,
     getValue: (row: LoadRow) => row.brands,
-    describeUnassigned: () => `${formatNumber(props.withoutSpecialist.externalBrands)} externas + ${formatNumber(props.withoutSpecialist.pendingBrands)} pendientes de clasificación`,
+    describeUnassigned: () => `${formatNumber(props.withoutSpecialist.licensingBrands)} de Administra Licen + ${formatNumber(props.withoutSpecialist.externalBrands)} externas + ${formatNumber(props.withoutSpecialist.pendingBrands)} pendientes de clasificación`,
     barClass: 'bg-blue group-hover:bg-blue-hover',
     trackClass: 'rounded pl-1',
     isFirst: true
@@ -55,7 +59,7 @@ const columns = computed(() => [
     unit: 'instalaciones “Pago”',
     total: props.totalPaidInstallations,
     getValue: (row: LoadRow) => row.paidInstallations,
-    describeUnassigned: () => `${formatNumber(props.withoutSpecialist.externalPaidInstallations)} de externas + ${formatNumber(props.withoutSpecialist.pendingPaidInstallations)} de pendientes`,
+    describeUnassigned: () => `${formatNumber(props.withoutSpecialist.licensingPaidInstallations)} de Administra Licen + ${formatNumber(props.withoutSpecialist.externalPaidInstallations)} de externas + ${formatNumber(props.withoutSpecialist.pendingPaidInstallations)} de pendientes`,
     barClass: 'bg-[#0B4F7C] group-hover:bg-[#083D60]',
     trackClass: 'ml-4 border-l border-line pl-5',
     isFirst: false

@@ -1,5 +1,5 @@
 import type { Prisma } from '../../generated/prisma/client'
-import type { ManagementExternalBrand, ManagementSpecialistRow } from '../../../shared/types/reports'
+import type { ManagementBrandsSummary, ManagementExternalBrand, ManagementSpecialistRow } from '../../../shared/types/reports'
 import { listBrandIdsCreatedSince, listBrands } from '../../repositories/brandRepository'
 import { findLatestSucceededUpload } from '../../repositories/dataUploadRepository'
 import { sumInstallationsByBrand } from '../../repositories/uploadedInstallationRepository'
@@ -22,6 +22,19 @@ function sum(values: Iterable<number>) {
 
 function byUnauthorized<T extends { name: string, installations: number, unauthorized: number }>(a: T, b: T) {
   return b.unauthorized - a.unauthorized || b.installations - a.installations || compareSpanish(a.name, b.name)
+}
+
+function summarizeBrands(brands: { isExternal: boolean, installations: number, unauthorized: number }[]): ManagementBrandsSummary {
+  const licensing = brands.filter(brand => !brand.isExternal)
+  const external = brands.filter(brand => brand.isExternal)
+  return {
+    licensingBrands: licensing.length,
+    externalBrands: external.length,
+    installations: sum(brands.map(brand => brand.installations)),
+    licensingUnauthorized: sum(licensing.map(brand => brand.unauthorized)),
+    externalUnauthorized: sum(external.map(brand => brand.unauthorized)),
+    unauthorized: sum(brands.map(brand => brand.unauthorized))
+  }
 }
 
 export async function getManagementReport() {
@@ -54,20 +67,10 @@ export async function getManagementReport() {
   const externalWithoutSpecialist = external.filter(brand => brand.specialistId === null)
 
   const specialistRows: ManagementSpecialistRow[] = specialists
-    .map((specialist) => {
-      const own = brands.filter(brand => brand.specialistId === specialist.id)
-      const licensing = own.filter(brand => !brand.isExternal)
-      const ownExternal = own.filter(brand => brand.isExternal)
-      return {
-        name: `${specialist.name} ${specialist.lastName}`,
-        licensingBrands: licensing.length,
-        externalBrands: ownExternal.length,
-        installations: sum(own.map(brand => brand.installations)),
-        licensingUnauthorized: sum(licensing.map(brand => brand.unauthorized)),
-        externalUnauthorized: sum(ownExternal.map(brand => brand.unauthorized)),
-        unauthorized: sum(own.map(brand => brand.unauthorized))
-      }
-    })
+    .map(specialist => ({
+      name: `${specialist.name} ${specialist.lastName}`,
+      ...summarizeBrands(brands.filter(brand => brand.specialistId === specialist.id))
+    }))
     .sort(byUnauthorized)
 
   const externalBrands: ManagementExternalBrand[] = external
@@ -98,11 +101,7 @@ export async function getManagementReport() {
       externalWithoutSpecialistUnauthorized: sum(externalWithoutSpecialist.map(brand => brand.unauthorized))
     },
     specialists: specialistRows,
-    withoutSpecialist: {
-      externalBrands: externalWithoutSpecialist.length,
-      installations: sum(externalWithoutSpecialist.map(brand => brand.installations)),
-      unauthorized: sum(externalWithoutSpecialist.map(brand => brand.unauthorized))
-    },
+    withoutSpecialist: summarizeBrands(brands.filter(brand => brand.specialistId === null)),
     externalBrands,
     gaps: {
       withoutSpecialist: sortedWithoutSpecialist.slice(0, TOP_GAPS).map(({ name, unauthorized }) => ({ name, unauthorized })),
