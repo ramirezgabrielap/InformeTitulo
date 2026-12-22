@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { PrismaClient } from '../server/generated/prisma/client'
-import { authenticate } from '../server/services/auth/authService'
+import { authenticate, isExistingUser } from '../server/services/auth/authService'
 import { passwordHasher } from '../server/utils/passwordHasher'
 import { createTestDatabase } from './helpers/createTestDatabase'
 
@@ -44,5 +44,16 @@ describe('authenticate', () => {
     const user = await authenticate({ email: 'nadie@example.com', password: 'clave-correcta' })
 
     expect(user).toBeNull()
+  })
+})
+
+describe('isExistingUser', () => {
+  it('CP-204: reconoce a un usuario registrado y deja de reconocerlo cuando se elimina', async () => {
+    const { id } = await prisma.user.create({ data: { name: 'Carla', email: 'carla@example.com', passwordHash: 'hash' } })
+    expect(await isExistingUser(id)).toBe(true)
+
+    await prisma.user.delete({ where: { id } })
+
+    expect(await isExistingUser(id)).toBe(false)
   })
 })

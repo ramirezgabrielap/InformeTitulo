@@ -1,5 +1,5 @@
 import type { LoginInput } from '../../../shared/schemas/loginSchema'
-import { findUserByEmail } from '../../repositories/userRepository'
+import { findUserByEmail, findUserById } from '../../repositories/userRepository'
 import { passwordHasher } from '../../utils/passwordHasher'
 
 export interface AuthenticatedUser {
@@ -17,4 +17,8 @@ export async function authenticate({ email, password }: LoginInput): Promise<Aut
   if (!isPasswordValid) return null
 
   return { id: user.id, name: user.name, email: user.email, isAdmin: user.isAdmin }
+}
+
+export async function isExistingUser(id: number) {
+  return await findUserById(id) !== null
 }

@@ -8,5 +8,10 @@ export default defineEventHandler(async (event) => {
 
   if (!isProtectedApi) return
   if (!getCookie(event, useRuntimeConfig().session.name)) throw createError({ status: 401, message: 'Unauthorized' })
-  await requireUserSession(event)
+  const { user } = await requireUserSession(event)
+  // Import dinámico: con uno estático, Prisma queda en el archivo de entrada y el build no arranca.
+  const { isExistingUser } = await import('../services/auth/authService')
+  if (await isExistingUser(user.id)) return
+  await clearUserSession(event)
+  throw createError({ status: 401, message: 'Unauthorized' })
 })
