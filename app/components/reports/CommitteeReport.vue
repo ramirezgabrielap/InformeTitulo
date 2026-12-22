@@ -8,7 +8,9 @@ const routeMonth = useRoute().query.month
 const selectedMonth = ref(typeof routeMonth === 'string' ? routeMonth : undefined)
 
 const { data: months } = useFetch('/api/reports/committee/months')
-const { data: report } = useFetch('/api/reports/committee', { query: { month: selectedMonth } })
+const { data: report, status } = useFetch('/api/reports/committee', { query: { month: selectedMonth } })
+
+const isEmpty = computed(() => status.value === 'success' && !report.value)
 
 const pickerMonth = computed({
   get: () => selectedMonth.value ?? report.value?.month ?? '',
@@ -110,7 +112,7 @@ const newProducts = computed<ProductChangeGroup | null>(() => {
         </div>
       </div>
     </template>
-    <p v-else-if="report === null" class="px-5 pt-6 text-[13px] text-text-3">
+    <p v-else-if="isEmpty" class="px-5 pt-6 text-[13px] text-text-3">
       Aún no hay cierres. Sube una carga en Carga de datos para armar el reporte.
     </p>
   </div>

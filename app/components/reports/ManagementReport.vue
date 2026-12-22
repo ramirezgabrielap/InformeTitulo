@@ -3,7 +3,9 @@ import { Monitor, Tag, TriangleAlert, UserX } from '@lucide/vue'
 import { formatDataDate } from '#shared/utils/formatUploadNumber'
 import type { StatItem } from '../common/StatsStrip.vue'
 
-const { data: report } = useFetch('/api/reports/management')
+const { data: report, status } = useFetch('/api/reports/management')
+
+const isEmpty = computed(() => status.value === 'success' && !report.value)
 
 const stats = computed<StatItem[]>(() => {
   const indicators = report.value?.indicators
@@ -59,7 +61,7 @@ const stats = computed<StatItem[]>(() => {
       </template>
     </PageHeader>
 
-    <p v-if="report === null" class="px-5 py-16 text-center text-text-3">
+    <p v-if="isEmpty" class="px-5 py-16 text-center text-text-3">
       Aún no hay cargas. Sube una carga en Carga de datos para armar el reporte.
     </p>
 
