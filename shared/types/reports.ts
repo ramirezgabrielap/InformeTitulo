@@ -71,9 +71,11 @@ export interface CommitteeNewProduct {
 export interface ManagementBrandsSummary {
   licensingBrands: number
   externalBrands: number
+  pendingBrands: number
   installations: number
   licensingUnauthorized: number
   externalUnauthorized: number
+  pendingUnauthorized: number
   unauthorized: number
 }
 

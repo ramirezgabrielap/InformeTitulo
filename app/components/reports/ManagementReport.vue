@@ -71,6 +71,7 @@ const stats = computed<StatItem[]>(() => {
             <span class="flex items-center gap-3.5 text-xs text-text-3">
               <span class="flex items-center gap-1.5"><i class="size-2 rounded-sm bg-[#1376B8]" />Administra Licen</span>
               <span class="flex items-center gap-1.5"><i class="size-2 rounded-sm bg-[#9AA6B2]" />Marca Externa</span>
+              <span class="flex items-center gap-1.5"><i class="size-2 rounded-sm bg-[#4B5563]" />Pendiente de clasificación</span>
             </span>
           </template>
           <ManagementSpecialistTable :specialists="report.specialists" :without-specialist="report.withoutSpecialist" />

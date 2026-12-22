@@ -38,7 +38,7 @@ async function addProduct(
   name: string,
   brandId: number,
   installations: Record<string, number>,
-  paymentType: PaymentType = 'PAID',
+  paymentType: PaymentType | null = 'PAID',
   authorization: Authorization | null = 'UNAUTHORIZED'
 ) {
   const product = await prisma.product.create({ data: { name, brandId, paymentType, authorization } })
@@ -99,11 +99,12 @@ describe('getManagementReport', () => {
     const report = (await getManagementReport())!
 
     expect(report.specialists).toEqual([
-      { name: 'Ana Pérez', licensingBrands: 1, externalBrands: 2, installations: 1030, licensingUnauthorized: 150, externalUnauthorized: 30, unauthorized: 180 },
-      { name: 'Beto Soto', licensingBrands: 0, externalBrands: 0, installations: 0, licensingUnauthorized: 0, externalUnauthorized: 0, unauthorized: 0 }
+      { name: 'Ana Pérez', licensingBrands: 1, externalBrands: 2, pendingBrands: 0, installations: 1030, licensingUnauthorized: 150, externalUnauthorized: 30, pendingUnauthorized: 0, unauthorized: 180 },
+      { name: 'Beto Soto', licensingBrands: 0, externalBrands: 0, pendingBrands: 0, installations: 0, licensingUnauthorized: 0, externalUnauthorized: 0, pendingUnauthorized: 0, unauthorized: 0 }
     ])
     expect(report.withoutSpecialist).toEqual({
-      licensingBrands: 0, externalBrands: 1, installations: 20, licensingUnauthorized: 0, externalUnauthorized: 20, unauthorized: 20
+      licensingBrands: 0, externalBrands: 1, pendingBrands: 1, installations: 25,
+      licensingUnauthorized: 0, externalUnauthorized: 20, pendingUnauthorized: 5, unauthorized: 25
     })
   })
 
@@ -117,9 +118,24 @@ describe('getManagementReport', () => {
 
     expect(report.specialists).toEqual([])
     expect(report.withoutSpecialist).toEqual({
-      licensingBrands: 1, externalBrands: 1, installations: 240, licensingUnauthorized: 180, externalUnauthorized: 60, unauthorized: 240
+      licensingBrands: 1, externalBrands: 1, pendingBrands: 0, installations: 240,
+      licensingUnauthorized: 180, externalUnauthorized: 60, pendingUnauthorized: 0, unauthorized: 240
     })
     expect(report.indicators.unauthorized).toBe(240)
+  })
+
+  it('CP-200: las marcas pendientes entran al detalle, en Sin especialista o con su especialista, y la tabla cuadra con los indicadores', async () => {
+    const ana = await addSpecialist('Ana', 'Pérez')
+    await addProduct('Raro', await addBrand('Pendiente', null), { [DECEMBER]: 10 })
+    await addProduct('Raro Pro', await addBrand('Pendiente de Ana', null, ana), { [DECEMBER]: 7 })
+    await addProduct('Sin tipo', await addBrand('Pendiente sin Pago', null), { [DECEMBER]: 80 }, null, null)
+
+    const { indicators, specialists, withoutSpecialist, gaps } = (await getManagementReport())!
+
+    expect(withoutSpecialist).toMatchObject({ pendingBrands: 1, installations: 10, pendingUnauthorized: 10, unauthorized: 10 })
+    expect(specialists[0]).toMatchObject({ name: 'Ana Pérez', pendingBrands: 1, installations: 7, pendingUnauthorized: 7, unauthorized: 7 })
+    expect(indicators).toMatchObject({ brands: 0, paidInstallations: 17, unauthorized: 17 })
+    expect(gaps.specialistsWithoutBrands).toEqual([])
   })
 
   it('CP-172: marcas externas con variación contra el cierre del mes anterior y brechas de gestión', async () => {

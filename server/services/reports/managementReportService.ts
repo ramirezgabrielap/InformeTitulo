@@ -1,4 +1,4 @@
-import type { Prisma } from '../../generated/prisma/client'
+import type { Administration, Prisma } from '../../generated/prisma/client'
 import type { ManagementBrandsSummary, ManagementExternalBrand, ManagementSpecialistRow } from '../../../shared/types/reports'
 import { listBrandIdsCreatedSince, listBrands } from '../../repositories/brandRepository'
 import { findLatestSucceededUpload } from '../../repositories/dataUploadRepository'
@@ -24,15 +24,24 @@ function byUnauthorized<T extends { name: string, installations: number, unautho
   return b.unauthorized - a.unauthorized || b.installations - a.installations || compareSpanish(a.name, b.name)
 }
 
-function summarizeBrands(brands: { isExternal: boolean, installations: number, unauthorized: number }[]): ManagementBrandsSummary {
-  const licensing = brands.filter(brand => !brand.isExternal)
-  const external = brands.filter(brand => brand.isExternal)
+interface BrandFigures {
+  administration: Administration | null
+  installations: number
+  unauthorized: number
+}
+
+function summarizeBrands(brands: BrandFigures[]): ManagementBrandsSummary {
+  const licensing = brands.filter(brand => brand.administration === 'LICENSING')
+  const external = brands.filter(brand => brand.administration === 'EXTERNAL')
+  const pending = brands.filter(brand => brand.administration === null)
   return {
     licensingBrands: licensing.length,
     externalBrands: external.length,
+    pendingBrands: pending.length,
     installations: sum(brands.map(brand => brand.installations)),
     licensingUnauthorized: sum(licensing.map(brand => brand.unauthorized)),
     externalUnauthorized: sum(external.map(brand => brand.unauthorized)),
+    pendingUnauthorized: sum(pending.map(brand => brand.unauthorized)),
     unauthorized: sum(brands.map(brand => brand.unauthorized))
   }
 }
@@ -52,24 +61,26 @@ export async function getManagementReport() {
     listBrandIdsCreatedSince(new Date(`${month}-01T00:00:00Z`))
   ])
 
-  const brands = allBrands
-    .filter(brand => !brand.isFree && brand.administration !== null)
+  const managedBrands = allBrands
+    .filter(brand => !brand.isFree)
     .map(brand => ({
       id: brand.id,
       name: brand.name,
-      isExternal: brand.administration === 'EXTERNAL',
+      administration: brand.administration,
       specialistId: brand.specialist?.id ?? null,
       specialist: brand.specialist ? `${brand.specialist.name} ${brand.specialist.lastName}` : null,
       installations: paid.get(brand.id) ?? 0,
       unauthorized: unauthorized.get(brand.id) ?? 0
     }))
-  const external = brands.filter(brand => brand.isExternal)
+  const brands = managedBrands.filter(brand => brand.administration !== null)
+  const detailBrands = managedBrands.filter(brand => brand.administration !== null || brand.specialistId !== null || paid.has(brand.id))
+  const external = brands.filter(brand => brand.administration === 'EXTERNAL')
   const externalWithoutSpecialist = external.filter(brand => brand.specialistId === null)
 
   const specialistRows: ManagementSpecialistRow[] = specialists
     .map(specialist => ({
       name: `${specialist.name} ${specialist.lastName}`,
-      ...summarizeBrands(brands.filter(brand => brand.specialistId === specialist.id))
+      ...summarizeBrands(detailBrands.filter(brand => brand.specialistId === specialist.id))
     }))
     .sort(byUnauthorized)
 
@@ -101,7 +112,7 @@ export async function getManagementReport() {
       externalWithoutSpecialistUnauthorized: sum(externalWithoutSpecialist.map(brand => brand.unauthorized))
     },
     specialists: specialistRows,
-    withoutSpecialist: summarizeBrands(brands.filter(brand => brand.specialistId === null)),
+    withoutSpecialist: summarizeBrands(detailBrands.filter(brand => brand.specialistId === null)),
     externalBrands,
     gaps: {
       withoutSpecialist: sortedWithoutSpecialist.slice(0, TOP_GAPS).map(({ name, unauthorized }) => ({ name, unauthorized })),
@@ -109,7 +120,7 @@ export async function getManagementReport() {
         .filter(brand => newBrandIds.has(brand.id))
         .map(({ name, unauthorized }) => ({ name, unauthorized })),
       specialistsWithoutBrands: specialistRows
-        .filter(row => row.licensingBrands + row.externalBrands === 0)
+        .filter(row => row.licensingBrands + row.externalBrands + row.pendingBrands === 0)
         .map(row => row.name)
         .sort(compareSpanish)
     }

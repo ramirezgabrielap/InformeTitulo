@@ -9,6 +9,7 @@ const props = defineProps<{
 
 const LICENSING_COLOR = '#1376B8'
 const EXTERNAL_COLOR = '#9AA6B2'
+const PENDING_COLOR = '#4B5563'
 
 const { tooltip, showTooltip, hideTooltip } = useChartTooltip()
 
@@ -22,8 +23,21 @@ function unauthorizedShare(unauthorized: number, installations: number) {
   return installations ? `${formatNumber((unauthorized / installations) * 100, 1)} %` : '—'
 }
 
-function breakdown(licensing: number, external: number) {
-  return `${formatNumber(licensing)} en marcas Licen · ${formatNumber(external)} en marcas externas`
+function getSegments(row: ManagementBrandsSummary) {
+  return [
+    { value: row.licensingUnauthorized, color: LICENSING_COLOR },
+    { value: row.externalUnauthorized, color: EXTERNAL_COLOR },
+    { value: row.pendingUnauthorized, color: PENDING_COLOR }
+  ]
+}
+
+function breakdown(row: ManagementBrandsSummary) {
+  const summary = `${formatNumber(row.licensingUnauthorized)} en marcas Licen · ${formatNumber(row.externalUnauthorized)} en marcas externas`
+  return row.pendingUnauthorized ? `${summary} · ${formatNumber(row.pendingUnauthorized)} en marcas pendientes` : summary
+}
+
+function describePending(count: number) {
+  return `+ ${formatNumber(count)} ${count === 1 ? 'pendiente' : 'pendientes'}`
 }
 </script>
 
@@ -44,7 +58,12 @@ function breakdown(licensing: number, external: number) {
     <tbody>
       <tr v-for="(row, index) in specialists" :key="row.name" class="h-[34px] border-b border-line-soft">
         <td class="pl-3 text-text-3 tabular-nums">{{ index + 1 }}</td>
-        <td class="px-3"><SpecialistName :full-name="row.name" :has-brands="row.licensingBrands + row.externalBrands > 0" /></td>
+        <td class="px-3">
+          <span class="flex items-center gap-2">
+            <SpecialistName class="min-w-0" :full-name="row.name" :has-brands="row.licensingBrands + row.externalBrands + row.pendingBrands > 0" />
+            <span v-if="row.pendingBrands" class="shrink-0 text-[11px] text-text-3" title="Marcas pendientes de clasificación">{{ describePending(row.pendingBrands) }}</span>
+          </span>
+        </td>
         <td class="px-3 text-right tabular-nums" :class="{ 'text-text-3': !row.licensingBrands }">{{ formatNumber(row.licensingBrands) }}</td>
         <td class="px-3 text-right tabular-nums" :class="{ 'text-text-3': !row.externalBrands }">{{ formatNumber(row.externalBrands) }}</td>
         <td class="px-3 text-right tabular-nums">
@@ -55,11 +74,10 @@ function breakdown(licensing: number, external: number) {
           <div
             v-if="row.unauthorized"
             class="flex h-2 overflow-hidden rounded bg-line-soft"
-            @mousemove="showTooltip($event, row.name, breakdown(row.licensingUnauthorized, row.externalUnauthorized))"
+            @mousemove="showTooltip($event, row.name, breakdown(row))"
             @mouseleave="hideTooltip"
           >
-            <span class="h-full" :style="{ width: width(row.licensingUnauthorized), background: LICENSING_COLOR }" />
-            <span class="h-full" :style="{ width: width(row.externalUnauthorized), background: EXTERNAL_COLOR }" />
+            <span v-for="segment in getSegments(row)" :key="segment.color" class="h-full" :style="{ width: width(segment.value), background: segment.color }" />
           </div>
         </td>
         <td class="px-3 text-right font-semibold tabular-nums">
@@ -74,6 +92,7 @@ function breakdown(licensing: number, external: number) {
           <span class="inline-flex items-center gap-[9px]">
             <span class="grid size-6 place-items-center rounded-full bg-[#FEF1E7] text-danger"><UserX class="size-3.5" /></span>
             Sin especialista
+            <span v-if="withoutSpecialist.pendingBrands" class="text-[11px] text-text-3" title="Marcas pendientes de clasificación">{{ describePending(withoutSpecialist.pendingBrands) }}</span>
           </span>
         </td>
         <td class="px-3 text-right tabular-nums" :class="{ 'text-text-3': !withoutSpecialist.licensingBrands }">{{ formatNumber(withoutSpecialist.licensingBrands) }}</td>
@@ -83,11 +102,10 @@ function breakdown(licensing: number, external: number) {
           <div
             v-if="withoutSpecialist.unauthorized"
             class="flex h-2 overflow-hidden rounded bg-line-soft"
-            @mousemove="showTooltip($event, 'Sin especialista', breakdown(withoutSpecialist.licensingUnauthorized, withoutSpecialist.externalUnauthorized))"
+            @mousemove="showTooltip($event, 'Sin especialista', breakdown(withoutSpecialist))"
             @mouseleave="hideTooltip"
           >
-            <span class="h-full" :style="{ width: width(withoutSpecialist.licensingUnauthorized), background: LICENSING_COLOR }" />
-            <span class="h-full" :style="{ width: width(withoutSpecialist.externalUnauthorized), background: EXTERNAL_COLOR }" />
+            <span v-for="segment in getSegments(withoutSpecialist)" :key="segment.color" class="h-full" :style="{ width: width(segment.value), background: segment.color }" />
           </div>
         </td>
         <td class="px-3 text-right font-semibold tabular-nums">{{ formatNumber(withoutSpecialist.unauthorized) }}</td>
