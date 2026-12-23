@@ -2,7 +2,7 @@
 
 Tabla de casos para el informe (Rúbrica C5). Cada caso tiene su prueba en `tests/`, y el nombre de la prueba empieza con su código.
 
-Ejecutar: `npm test`. Cobertura de `server/services/` (meta: 60 %): `npm run test:coverage`.
+Ejecutar: `npm test`. Cobertura de `server/services/` (meta: 70 %): `npm run test:coverage`.
 
 | Código | Archivo | Entrada | Acción | Resultado esperado |
 | --- | --- | --- | --- | --- |

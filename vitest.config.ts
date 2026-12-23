@@ -7,7 +7,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['server/services/**/*.ts'],
-      thresholds: { lines: 60 }
+      thresholds: { lines: 70 }
     }
   }
 })

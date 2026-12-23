@@ -86,7 +86,7 @@ Todos los datos están en la carpeta `data/`, que no se versiona. Para respaldar
 | `npm start` | Compila y levanta la plataforma en <http://127.0.0.1:3000> |
 | `npm run dev` | Modo desarrollo: recarga la pantalla al guardar un archivo |
 | `npm test` | Ejecuta las pruebas unitarias |
-| `npm run test:coverage` | Ejecuta las pruebas y mide la cobertura de `server/services/` (meta: 60 % de líneas) |
+| `npm run test:coverage` | Ejecuta las pruebas y mide la cobertura de `server/services/` (meta: 70 % de líneas) |
 | `npm run user:create-admin` | Crea la primera administradora |
 | `npm run db:migrate` | Desarrollo: crea una migración nueva después de cambiar `prisma/schema.prisma` |
 | `npx prisma migrate deploy` | Aplica a la base local las migraciones pendientes |

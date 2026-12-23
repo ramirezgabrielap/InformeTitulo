@@ -63,7 +63,7 @@ Resumen de lo acordado al definir el stack tecnológico. Documento completo con 
   - **Sin migraciones todavía:** la primera se crea con el primer modelo (YAGNI).
 - **Pruebas (decidido 19-11-2026):**
   - **Versión:** Vitest 4.1.12, con `@vitest/coverage-v8` para la cobertura.
-  - **Configuración** (`vitest.config.ts`): las pruebas están en `tests/**/*.test.ts` y corren en entorno Node. La cobertura solo mide `server/services/`, con un umbral de 60 % de líneas (Rúbrica C5).
+  - **Configuración** (`vitest.config.ts`): las pruebas están en `tests/**/*.test.ts` y corren en entorno Node. La cobertura solo mide `server/services/`, con un umbral de 70 % de líneas (RNF_06). Hasta el 22-12-2026 era de 60 %, el mínimo de la rúbrica; se subió para que coincida con el requerimiento (cobertura medida ese día: 94,1 %).
   - **Comandos:** `npm test` y `npm run test:coverage`.
   - **Base en memoria:** las pruebas del servidor usan `createPrismaClient(':memory:')`.
   - **Pendiente para más adelante:** `@nuxt/test-utils` y Vue Test Utils se instalan cuando haya un composable o un componente con lógica propia que probar (YAGNI).

@@ -103,7 +103,7 @@ CENCOmpliance/
 ## 7. Pruebas
 - **Solo se prueba la lógica de negocio y de la aplicación**: servicios (cruce con el catálogo, normalización, cálculo del indicador, cierres mensuales, validación de cargas) y composables con lógica propia.
 - **No se prueban librerías ni herramientas** (Nuxt, Prisma, Zod, ECharts, TanStack, etc.).
-- **[Rúbrica C5] Meta: al menos 60 % de cobertura en `server/services/`.**
+- **[RNF_06] Meta: al menos 70 % de cobertura en `server/services/`.**
 - **[Rúbrica C5] Cada caso de prueba se documenta con entrada, acción y resultado esperado.** El nombre de cada prueba lo describe, y se lleva una tabla de casos en `tests/Casos de prueba.md` para el informe.
 - Las pruebas del servidor usan SQLite en memoria y datos simulados.
 
