@@ -9,7 +9,7 @@ Es el proyecto de título del Taller de Integración Informática (IPSS). El rep
 - **Carga de datos:** recibe el archivo de SCCM en .xlsx o .csv, lo valida fila por fila y lo cruza con el catálogo.
 - **Mantenedores:** productos (tipo de pago y autorización), marcas (logo, administración y especialista) y especialistas.
 - **Dashboard:** compliance de la última carga, alertas y cambios desde la carga anterior.
-- **Reportes:** Productos, Marcas, Especialistas, Gestión y Comité. Cada uno se exporta a PDF, y el Comité también entrega la matriz en XLSX.
+- **Reportes:** Productos, Marcas, Especialistas, Gestión y Comité. Cada uno se exporta a PDF, y el de Productos también entrega la matriz para el Comité en XLSX.
 - **Bitácora:** registra quién cambió qué y cuándo.
 - **Configuración:** usuarios (Administrador y Usuario básico) y parámetros, como el compliance mínimo.
 
