@@ -131,10 +131,10 @@ function deleteProduct() {
       :has-active-filters="hasActiveFilters"
       @clear-filters="clearFilters"
     >
+      <FilterSelect v-model="classificationFilter" label="Clasificación" :options="CLASSIFICATION_OPTIONS" />
       <FilterSelect v-model="brandFilter" label="Marca" :options="brandOptions" />
       <FilterSelect v-model="paymentTypeFilter" label="Tipo de pago" :options="PAYMENT_TYPE_OPTIONS" />
       <FilterSelect v-model="authorizationFilter" label="Autorización" :options="AUTHORIZATION_OPTIONS" />
-      <FilterSelect v-model="classificationFilter" label="Clasificación" :options="CLASSIFICATION_OPTIONS" />
     </ListToolbar>
     <ProductsTable
       v-model:is-descending="isDescending"
