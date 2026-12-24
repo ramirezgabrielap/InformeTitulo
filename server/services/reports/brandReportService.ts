@@ -1,4 +1,4 @@
-import { listBrands } from '../../repositories/brandRepository'
+import { listBrands, listPaidBrandIds } from '../../repositories/brandRepository'
 import { findLatestSucceededUpload } from '../../repositories/dataUploadRepository'
 import { sumInstallationsByBrand } from '../../repositories/uploadedInstallationRepository'
 import { isWithoutSpecialist } from '../brands/brandService'
@@ -9,12 +9,14 @@ const TOP_BRANDS = 10
 export async function getBrandReport() {
   const latest = await findLatestSucceededUpload()
   const dataUploadId = latest?.id ?? null
-  const [allBrands, paidInstallations] = await Promise.all([
+  const [allBrands, paidBrandIds, paidInstallations] = await Promise.all([
     listBrands(),
+    listPaidBrandIds(),
     sumInstallationsByBrand(dataUploadId, { paymentType: 'PAID' })
   ])
   const brands = allBrands.filter(brand => brand.isFree || brand.administration !== null)
   const managedBrands = brands.filter(brand => !brand.isFree)
+  const brandsWithoutSpecialist = brands.filter(isWithoutSpecialist)
   const topPaidBrands = managedBrands
     .map(brand => ({
       name: brand.name,
@@ -31,7 +33,8 @@ export async function getBrandReport() {
     licensing: managedBrands.filter(brand => brand.administration === 'LICENSING').length,
     external: managedBrands.filter(brand => brand.administration === 'EXTERNAL').length,
     free: brands.length - managedBrands.length,
-    withoutSpecialist: brands.filter(isWithoutSpecialist).length,
+    withoutSpecialist: brandsWithoutSpecialist.length,
+    paidWithoutSpecialist: brandsWithoutSpecialist.filter(brand => paidBrandIds.includes(brand.id)).length,
     topPaidBrands
   }
 }

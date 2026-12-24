@@ -8,6 +8,7 @@ export interface StatItem {
   lead?: string
   highlight?: string
   detail?: string
+  note?: { highlight: string, detail: string }
   isAlert?: boolean
 }
 
@@ -40,6 +41,10 @@ defineProps<{
           {{ item.lead }}
           <b v-if="item.highlight" class="font-semibold" :class="item.isAlert ? 'text-danger' : 'text-text-2'">{{ item.highlight }}</b>
           {{ item.detail }}
+        </dd>
+        <dd v-if="item.note" class="mt-0.5 text-xs text-text-3">
+          <b class="font-semibold" :class="item.isAlert ? 'text-danger' : 'text-text-2'">{{ item.note.highlight }}</b>
+          {{ item.note.detail }}
         </dd>
       </div>
     </dl>

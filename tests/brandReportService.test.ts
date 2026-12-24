@@ -77,6 +77,18 @@ describe('getBrandReport', () => {
     expect(report.topPaidBrands.map(brand => brand.name)).toEqual(['Externa', 'Licen'])
   })
 
+  it('CP-206: de las marcas sin especialista, cuenta las que tienen algún producto de Pago', async () => {
+    await createBrandRecord('Licen', [{ paymentType: 'PAID', installations: 10 }], 'LICENSING', true)
+    await createBrandRecord('Externa mixta', [{ paymentType: 'FREE', installations: 5 }, { paymentType: 'PAID', installations: 5 }])
+    await createBrandRecord('Externa sin Pago', [{ paymentType: 'FREEMIUM', installations: 5 }])
+    await createBrandRecord('Pendiente', [{ paymentType: 'PAID', installations: 30 }], null)
+    await prisma.product.create({ data: { name: 'Fuera de la carga', paymentType: 'PAID', brand: { create: { name: 'Externa sin instalaciones', administration: 'EXTERNAL' } } } })
+
+    const report = await getBrandReport()
+
+    expect(report).toMatchObject({ withoutSpecialist: 3, paidWithoutSpecialist: 2 })
+  })
+
   it('CP-82: el top suma solo instalaciones de Pago y deja fuera las marcas sin Pago', async () => {
     await createBrandRecord('Nubetec', [
       { paymentType: 'PAID', installations: 300 },
@@ -111,7 +123,7 @@ describe('getBrandReport', () => {
   it('CP-84: sin marcas, entrega todo en cero y el top vacío', async () => {
     const report = await getBrandReport()
 
-    expect(report).toEqual({ latestDate: null, brands: 0, licensing: 0, external: 0, free: 0, withoutSpecialist: 0, topPaidBrands: [] })
+    expect(report).toEqual({ latestDate: null, brands: 0, licensing: 0, external: 0, free: 0, withoutSpecialist: 0, paidWithoutSpecialist: 0, topPaidBrands: [] })
   })
 
   it('CP-189: informa la fecha de la última carga exitosa, o null sin cargas', async () => {

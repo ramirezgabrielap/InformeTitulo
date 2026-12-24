@@ -55,6 +55,12 @@ export async function findBrandById(id: number) {
   return toBrandRow(fields, _count.products, freeProducts)
 }
 
+export async function listPaidBrandIds() {
+  const prisma = await getPrisma()
+  const groups = await prisma.product.groupBy({ by: ['brandId'], where: { paymentType: 'PAID' } })
+  return groups.map(group => group.brandId)
+}
+
 export async function listBrandNames() {
   const prisma = await getPrisma()
   return prisma.brand.findMany({ select: { id: true, name: true } })

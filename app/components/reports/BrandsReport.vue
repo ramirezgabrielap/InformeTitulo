@@ -24,6 +24,7 @@ const stats = computed<StatItem[]>(() => {
       lead: 'De',
       highlight: formatNumber(managedBrands),
       detail: `marcas no gratuitas · ${formatPercent(values.withoutSpecialist, managedBrands)}`,
+      note: { highlight: formatNumber(values.paidWithoutSpecialist), detail: 'con productos de Pago' },
       isAlert: values.withoutSpecialist > 0
     }
   ]
