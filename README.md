@@ -29,7 +29,7 @@ Los comandos se ejecutan en una terminal, dentro de la carpeta del proyecto.
 1. Descargar el repositorio e instalar las dependencias:
 
    ```powershell
-   git clone git@github.com:ramirezgabrielap/InformeTitulo.git CENCOmpliance
+   git clone https://github.com/ramirezgabrielap/InformeTitulo.git CENCOmpliance
    cd CENCOmpliance
    npm install
    ```

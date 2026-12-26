@@ -32,7 +32,7 @@ Resumen de lo acordado al definir el stack tecnológico. Documento completo con 
 | ORM | Prisma ORM 7 con @prisma/adapter-better-sqlite3 (instalar explícitamente prisma@7) | 7.x |
 | Servidor / despliegue | Ejecución nativa en Windows: el build de Nuxt (`node .output/server/index.mjs`) sirve API + pantallas en un solo puerto, escuchando solo en 127.0.0.1 (RNF-05); se levanta a mano con `npm start` (acceso directo .bat que también abre el navegador) | — |
 | Testing | Vitest + @nuxt/test-utils + Vue Test Utils (pantallas y servidor; SQLite en memoria para las pruebas del servidor) | Vitest 4.x |
-| Control de versiones | Git + GitHub privado, sin datos reales de Cencosud en el repositorio | Git 2.x |
+| Control de versiones | Git + GitHub público (desde el 25-12-2026, para la evaluación; antes era privado), sin datos reales de Cencosud en el repositorio | Git 2.x |
 
 ## Decisiones que cambiaron respecto al borrador inicial
 - React → Vue (componentes de archivo único, reactividad integrada, menos código para una sola desarrolladora).
